@@ -44,13 +44,13 @@ dependencies:
   fast_cached_network_image: ^1.2.9
   url_launcher: ^6.3.0
   media_kit: ^1.1.10+1                           # Primary package.
-  media_kit_video: ^1.2.4                        # For video rendering.
+  media_kit_video: ^2.0.1                        # For video rendering.
   media_kit_libs_video: ^1.0.4                   # Native video dependencies.
   hive_flutter: ^1.1.0
-  introduction_screen: ^3.1.14
-  file_picker: ^8.0.6
+  introduction_screen: ^4.0.0
+  file_picker: ^11.0.2
   logger: ^2.4.0
-  window_manager: ^0.4.3
+  window_manager: ^0.5.1
 
 dev_dependencies:
   flutter_test:
@@ -61,7 +61,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0
   drift_dev: ^2.18.0
   build_runner: ^2.4.9
 

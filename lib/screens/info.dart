@@ -177,7 +177,7 @@ class _MediaInfoScreenState extends State<MediaInfoScreen> {
     // getCastAndCrew(widget.movie.id);
   }
 
-  _launchWebsite(String uri) async {
+  void _launchWebsite(String uri) async {
     final Uri url = Uri.parse(uri);
     if (!await launchUrl(url)) {
       throw Exception('Could not launch $url');

@@ -3933,7 +3933,7 @@ final class $$MoviesTableTableReferences
 
   $$MovieCastTableProcessedTableManager get movieCastRefs {
     final manager = $$MovieCastTableTableManager($_db, $_db.movieCast)
-        .filter((f) => f.movieId.id($_item.id));
+        .filter((f) => f.movieId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_movieCastRefsTable($_db));
     return ProcessedTableManager(
@@ -3948,7 +3948,7 @@ final class $$MoviesTableTableReferences
 
   $$MovieGenresTableProcessedTableManager get movieGenresRefs {
     final manager = $$MovieGenresTableTableManager($_db, $_db.movieGenres)
-        .filter((f) => f.movieId.id($_item.id));
+        .filter((f) => f.movieId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_movieGenresRefsTable($_db));
     return ProcessedTableManager(
@@ -3957,217 +3957,282 @@ final class $$MoviesTableTableReferences
 }
 
 class $$MoviesTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MoviesTableTable> {
-  $$MoviesTableTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MoviesTableTable> {
+  $$MoviesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get adult => $state.composableBuilder(
-      column: $state.table.adult,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get adult => $composableBuilder(
+      column: $table.adult, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get backdropPath => $state.composableBuilder(
-      column: $state.table.backdropPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tagLine => $state.composableBuilder(
-      column: $state.table.tagLine,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get tagLine => $composableBuilder(
+      column: $table.tagLine, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get logoPath => $state.composableBuilder(
-      column: $state.table.logoPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get logoPath => $composableBuilder(
+      column: $table.logoPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get videoFile => $state.composableBuilder(
-      column: $state.table.videoFile,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get videoFile => $composableBuilder(
+      column: $table.videoFile, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get subtitlesFolder => $state.composableBuilder(
-      column: $state.table.subtitlesFolder,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get subtitlesFolder => $composableBuilder(
+      column: $table.subtitlesFolder,
+      builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get resolution => $state.composableBuilder(
-      column: $state.table.resolution,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get homePage => $state.composableBuilder(
-      column: $state.table.homePage,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get homePage => $composableBuilder(
+      column: $table.homePage, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get releaseDate => $state.composableBuilder(
-      column: $state.table.releaseDate,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<DateTime> get releaseDate => $composableBuilder(
+      column: $table.releaseDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get imdb => $state.composableBuilder(
-      column: $state.table.imdb,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get imdb => $composableBuilder(
+      column: $table.imdb, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchedTime => $state.composableBuilder(
-      column: $state.table.watchedTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get runTime => $state.composableBuilder(
-      column: $state.table.runTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get runTime => $composableBuilder(
+      column: $table.runTime, builder: (column) => ColumnFilters(column));
 
-  ComposableFilter movieCastRefs(
-      ComposableFilter Function($$MovieCastTableFilterComposer f) f) {
-    final $$MovieCastTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> movieCastRefs(
+      Expression<bool> Function($$MovieCastTableFilterComposer f) f) {
+    final $$MovieCastTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.movieCast,
+        referencedTable: $db.movieCast,
         getReferencedColumn: (t) => t.movieId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MovieCastTableFilterComposer(ComposerState(
-                $state.db, $state.db.movieCast, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieCastTableFilterComposer(
+              $db: $db,
+              $table: $db.movieCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 
-  ComposableFilter movieGenresRefs(
-      ComposableFilter Function($$MovieGenresTableFilterComposer f) f) {
-    final $$MovieGenresTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> movieGenresRefs(
+      Expression<bool> Function($$MovieGenresTableFilterComposer f) f) {
+    final $$MovieGenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.movieGenres,
+        referencedTable: $db.movieGenres,
         getReferencedColumn: (t) => t.movieId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MovieGenresTableFilterComposer(ComposerState($state.db,
-                $state.db.movieGenres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieGenresTableFilterComposer(
+              $db: $db,
+              $table: $db.movieGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
 
 class $$MoviesTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MoviesTableTable> {
-  $$MoviesTableTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MoviesTableTable> {
+  $$MoviesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get adult => $state.composableBuilder(
-      column: $state.table.adult,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get adult => $composableBuilder(
+      column: $table.adult, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get backdropPath => $state.composableBuilder(
-      column: $state.table.backdropPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath,
+      builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tagLine => $state.composableBuilder(
-      column: $state.table.tagLine,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get tagLine => $composableBuilder(
+      column: $table.tagLine, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get logoPath => $state.composableBuilder(
-      column: $state.table.logoPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get logoPath => $composableBuilder(
+      column: $table.logoPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get videoFile => $state.composableBuilder(
-      column: $state.table.videoFile,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get videoFile => $composableBuilder(
+      column: $table.videoFile, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get subtitlesFolder => $state.composableBuilder(
-      column: $state.table.subtitlesFolder,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get subtitlesFolder => $composableBuilder(
+      column: $table.subtitlesFolder,
+      builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get resolution => $state.composableBuilder(
-      column: $state.table.resolution,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get homePage => $state.composableBuilder(
-      column: $state.table.homePage,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get homePage => $composableBuilder(
+      column: $table.homePage, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get releaseDate => $state.composableBuilder(
-      column: $state.table.releaseDate,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<DateTime> get releaseDate => $composableBuilder(
+      column: $table.releaseDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get imdb => $state.composableBuilder(
-      column: $state.table.imdb,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get imdb => $composableBuilder(
+      column: $table.imdb, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchedTime => $state.composableBuilder(
-      column: $state.table.watchedTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get runTime => $state.composableBuilder(
-      column: $state.table.runTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get runTime => $composableBuilder(
+      column: $table.runTime, builder: (column) => ColumnOrderings(column));
+}
+
+class $$MoviesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoviesTableTable> {
+  $$MoviesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get adult =>
+      $composableBuilder(column: $table.adult, builder: (column) => column);
+
+  GeneratedColumn<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get tagLine =>
+      $composableBuilder(column: $table.tagLine, builder: (column) => column);
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
+
+  GeneratedColumn<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => column);
+
+  GeneratedColumn<String> get logoPath =>
+      $composableBuilder(column: $table.logoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get videoFile =>
+      $composableBuilder(column: $table.videoFile, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitlesFolder => $composableBuilder(
+      column: $table.subtitlesFolder, builder: (column) => column);
+
+  GeneratedColumn<String> get resolution => $composableBuilder(
+      column: $table.resolution, builder: (column) => column);
+
+  GeneratedColumn<String> get homePage =>
+      $composableBuilder(column: $table.homePage, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get releaseDate => $composableBuilder(
+      column: $table.releaseDate, builder: (column) => column);
+
+  GeneratedColumn<String> get imdb =>
+      $composableBuilder(column: $table.imdb, builder: (column) => column);
+
+  GeneratedColumn<double> get vote =>
+      $composableBuilder(column: $table.vote, builder: (column) => column);
+
+  GeneratedColumn<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => column);
+
+  GeneratedColumn<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => column);
+
+  GeneratedColumn<int> get runTime =>
+      $composableBuilder(column: $table.runTime, builder: (column) => column);
+
+  Expression<T> movieCastRefs<T extends Object>(
+      Expression<T> Function($$MovieCastTableAnnotationComposer a) f) {
+    final $$MovieCastTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.movieCast,
+        getReferencedColumn: (t) => t.movieId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieCastTableAnnotationComposer(
+              $db: $db,
+              $table: $db.movieCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> movieGenresRefs<T extends Object>(
+      Expression<T> Function($$MovieGenresTableAnnotationComposer a) f) {
+    final $$MovieGenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.movieGenres,
+        getReferencedColumn: (t) => t.movieId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieGenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.movieGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$MoviesTableTableTableManager extends RootTableManager<
@@ -4176,6 +4241,7 @@ class $$MoviesTableTableTableManager extends RootTableManager<
     MoviesTableData,
     $$MoviesTableTableFilterComposer,
     $$MoviesTableTableOrderingComposer,
+    $$MoviesTableTableAnnotationComposer,
     $$MoviesTableTableCreateCompanionBuilder,
     $$MoviesTableTableUpdateCompanionBuilder,
     (MoviesTableData, $$MoviesTableTableReferences),
@@ -4185,10 +4251,12 @@ class $$MoviesTableTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$MoviesTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$MoviesTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$MoviesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoviesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoviesTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<bool> adult = const Value.absent(),
@@ -4291,7 +4359,8 @@ class $$MoviesTableTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (movieCastRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<MoviesTableData,
+                            $MoviesTableTable, MovieCastData>(
                         currentTable: table,
                         referencedTable: $$MoviesTableTableReferences
                             ._movieCastRefsTable(db),
@@ -4303,7 +4372,8 @@ class $$MoviesTableTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.movieId == item.id),
                         typedResults: items),
                   if (movieGenresRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<MoviesTableData,
+                            $MoviesTableTable, MovieGenre>(
                         currentTable: table,
                         referencedTable: $$MoviesTableTableReferences
                             ._movieGenresRefsTable(db),
@@ -4327,6 +4397,7 @@ typedef $$MoviesTableTableProcessedTableManager = ProcessedTableManager<
     MoviesTableData,
     $$MoviesTableTableFilterComposer,
     $$MoviesTableTableOrderingComposer,
+    $$MoviesTableTableAnnotationComposer,
     $$MoviesTableTableCreateCompanionBuilder,
     $$MoviesTableTableUpdateCompanionBuilder,
     (MoviesTableData, $$MoviesTableTableReferences),
@@ -4374,7 +4445,7 @@ final class $$SeriesTableReferences
 
   $$SeasonsTableProcessedTableManager get seasonsRefs {
     final manager = $$SeasonsTableTableManager($_db, $_db.seasons)
-        .filter((f) => f.seriesid.id($_item.id));
+        .filter((f) => f.seriesid.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_seasonsRefsTable($_db));
     return ProcessedTableManager(
@@ -4388,7 +4459,7 @@ final class $$SeriesTableReferences
 
   $$TvGenresTableProcessedTableManager get tvGenresRefs {
     final manager = $$TvGenresTableTableManager($_db, $_db.tvGenres)
-        .filter((f) => f.seriesId.id($_item.id));
+        .filter((f) => f.seriesId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tvGenresRefsTable($_db));
     return ProcessedTableManager(
@@ -4402,7 +4473,7 @@ final class $$SeriesTableReferences
 
   $$TvCastTableProcessedTableManager get tvCastRefs {
     final manager = $$TvCastTableTableManager($_db, $_db.tvCast)
-        .filter((f) => f.seriesId.id($_item.id));
+        .filter((f) => f.seriesId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tvCastRefsTable($_db));
     return ProcessedTableManager(
@@ -4411,170 +4482,269 @@ final class $$SeriesTableReferences
 }
 
 class $$SeriesTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $SeriesTable> {
-  $$SeriesTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tagLine => $state.composableBuilder(
-      column: $state.table.tagLine,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get tagLine => $composableBuilder(
+      column: $table.tagLine, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get logoPath => $state.composableBuilder(
-      column: $state.table.logoPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get logoPath => $composableBuilder(
+      column: $table.logoPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get backdropPath => $state.composableBuilder(
-      column: $state.table.backdropPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get homePage => $state.composableBuilder(
-      column: $state.table.homePage,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get homePage => $composableBuilder(
+      column: $table.homePage, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get firstAirDate => $state.composableBuilder(
-      column: $state.table.firstAirDate,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<DateTime> get firstAirDate => $composableBuilder(
+      column: $table.firstAirDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get lastAirDate => $state.composableBuilder(
-      column: $state.table.lastAirDate,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<DateTime> get lastAirDate => $composableBuilder(
+      column: $table.lastAirDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnFilters(column));
 
-  ComposableFilter seasonsRefs(
-      ComposableFilter Function($$SeasonsTableFilterComposer f) f) {
-    final $$SeasonsTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> seasonsRefs(
+      Expression<bool> Function($$SeasonsTableFilterComposer f) f) {
+    final $$SeasonsTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.seasons,
+        referencedTable: $db.seasons,
         getReferencedColumn: (t) => t.seriesid,
-        builder: (joinBuilder, parentComposers) => $$SeasonsTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.seasons, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeasonsTableFilterComposer(
+              $db: $db,
+              $table: $db.seasons,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 
-  ComposableFilter tvGenresRefs(
-      ComposableFilter Function($$TvGenresTableFilterComposer f) f) {
-    final $$TvGenresTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> tvGenresRefs(
+      Expression<bool> Function($$TvGenresTableFilterComposer f) f) {
+    final $$TvGenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.tvGenres,
+        referencedTable: $db.tvGenres,
         getReferencedColumn: (t) => t.seriesId,
-        builder: (joinBuilder, parentComposers) =>
-            $$TvGenresTableFilterComposer(ComposerState(
-                $state.db, $state.db.tvGenres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvGenresTableFilterComposer(
+              $db: $db,
+              $table: $db.tvGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 
-  ComposableFilter tvCastRefs(
-      ComposableFilter Function($$TvCastTableFilterComposer f) f) {
-    final $$TvCastTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> tvCastRefs(
+      Expression<bool> Function($$TvCastTableFilterComposer f) f) {
+    final $$TvCastTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.tvCast,
+        referencedTable: $db.tvCast,
         getReferencedColumn: (t) => t.seriesId,
-        builder: (joinBuilder, parentComposers) => $$TvCastTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.tvCast, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvCastTableFilterComposer(
+              $db: $db,
+              $table: $db.tvCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
 
 class $$SeriesTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $SeriesTable> {
-  $$SeriesTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tagLine => $state.composableBuilder(
-      column: $state.table.tagLine,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get tagLine => $composableBuilder(
+      column: $table.tagLine, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get logoPath => $state.composableBuilder(
-      column: $state.table.logoPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get logoPath => $composableBuilder(
+      column: $table.logoPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get backdropPath => $state.composableBuilder(
-      column: $state.table.backdropPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath,
+      builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get homePage => $state.composableBuilder(
-      column: $state.table.homePage,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get homePage => $composableBuilder(
+      column: $table.homePage, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get firstAirDate => $state.composableBuilder(
-      column: $state.table.firstAirDate,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<DateTime> get firstAirDate => $composableBuilder(
+      column: $table.firstAirDate,
+      builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get lastAirDate => $state.composableBuilder(
-      column: $state.table.lastAirDate,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<DateTime> get lastAirDate => $composableBuilder(
+      column: $table.lastAirDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SeriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get tagLine =>
+      $composableBuilder(column: $table.tagLine, builder: (column) => column);
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
+
+  GeneratedColumn<String> get logoPath =>
+      $composableBuilder(column: $table.logoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => column);
+
+  GeneratedColumn<String> get backdropPath => $composableBuilder(
+      column: $table.backdropPath, builder: (column) => column);
+
+  GeneratedColumn<String> get homePage =>
+      $composableBuilder(column: $table.homePage, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstAirDate => $composableBuilder(
+      column: $table.firstAirDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastAirDate => $composableBuilder(
+      column: $table.lastAirDate, builder: (column) => column);
+
+  GeneratedColumn<double> get vote =>
+      $composableBuilder(column: $table.vote, builder: (column) => column);
+
+  GeneratedColumn<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => column);
+
+  Expression<T> seasonsRefs<T extends Object>(
+      Expression<T> Function($$SeasonsTableAnnotationComposer a) f) {
+    final $$SeasonsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.seasons,
+        getReferencedColumn: (t) => t.seriesid,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeasonsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.seasons,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> tvGenresRefs<T extends Object>(
+      Expression<T> Function($$TvGenresTableAnnotationComposer a) f) {
+    final $$TvGenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tvGenres,
+        getReferencedColumn: (t) => t.seriesId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvGenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tvGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> tvCastRefs<T extends Object>(
+      Expression<T> Function($$TvCastTableAnnotationComposer a) f) {
+    final $$TvCastTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tvCast,
+        getReferencedColumn: (t) => t.seriesId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvCastTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tvCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$SeriesTableTableManager extends RootTableManager<
@@ -4583,6 +4753,7 @@ class $$SeriesTableTableManager extends RootTableManager<
     Sery,
     $$SeriesTableFilterComposer,
     $$SeriesTableOrderingComposer,
+    $$SeriesTableAnnotationComposer,
     $$SeriesTableCreateCompanionBuilder,
     $$SeriesTableUpdateCompanionBuilder,
     (Sery, $$SeriesTableReferences),
@@ -4593,10 +4764,12 @@ class $$SeriesTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$SeriesTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$SeriesTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$SeriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -4674,7 +4847,7 @@ class $$SeriesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (seasonsRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Sery, $SeriesTable, Season>(
                         currentTable: table,
                         referencedTable:
                             $$SeriesTableReferences._seasonsRefsTable(db),
@@ -4685,7 +4858,7 @@ class $$SeriesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.seriesid == item.id),
                         typedResults: items),
                   if (tvGenresRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Sery, $SeriesTable, TvGenre>(
                         currentTable: table,
                         referencedTable:
                             $$SeriesTableReferences._tvGenresRefsTable(db),
@@ -4696,7 +4869,7 @@ class $$SeriesTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.seriesId == item.id),
                         typedResults: items),
                   if (tvCastRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Sery, $SeriesTable, TvCastData>(
                         currentTable: table,
                         referencedTable:
                             $$SeriesTableReferences._tvCastRefsTable(db),
@@ -4719,6 +4892,7 @@ typedef $$SeriesTableProcessedTableManager = ProcessedTableManager<
     Sery,
     $$SeriesTableFilterComposer,
     $$SeriesTableOrderingComposer,
+    $$SeriesTableAnnotationComposer,
     $$SeriesTableCreateCompanionBuilder,
     $$SeriesTableUpdateCompanionBuilder,
     (Sery, $$SeriesTableReferences),
@@ -4757,10 +4931,11 @@ final class $$SeasonsTableReferences
   static $SeriesTable _seriesidTable(_$AppDatabase db) => db.series
       .createAlias($_aliasNameGenerator(db.seasons.seriesid, db.series.id));
 
-  $$SeriesTableProcessedTableManager? get seriesid {
-    if ($_item.seriesid == null) return null;
+  $$SeriesTableProcessedTableManager get seriesid {
+    final $_column = $_itemColumn<int>('seriesid')!;
+
     final manager = $$SeriesTableTableManager($_db, $_db.series)
-        .filter((f) => f.id($_item.seriesid!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_seriesidTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -4774,7 +4949,7 @@ final class $$SeasonsTableReferences
 
   $$EpisodesTableProcessedTableManager get episodesRefs {
     final manager = $$EpisodesTableTableManager($_db, $_db.episodes)
-        .filter((f) => f.seasonid.id($_item.id));
+        .filter((f) => f.seasonid.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_episodesRefsTable($_db));
     return ProcessedTableManager(
@@ -4783,127 +4958,207 @@ final class $$SeasonsTableReferences
 }
 
 class $$SeasonsTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $SeasonsTable> {
-  $$SeasonsTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $SeasonsTable> {
+  $$SeasonsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get number => $state.composableBuilder(
-      column: $state.table.number,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get number => $composableBuilder(
+      column: $table.number, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get seasonFolder => $state.composableBuilder(
-      column: $state.table.seasonFolder,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get seasonFolder => $composableBuilder(
+      column: $table.seasonFolder, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get airDate => $state.composableBuilder(
-      column: $state.table.airDate,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<DateTime> get airDate => $composableBuilder(
+      column: $table.airDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnFilters(column));
 
   $$SeriesTableFilterComposer get seriesid {
-    final $$SeriesTableFilterComposer composer = $state.composerBuilder(
+    final $$SeriesTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesid,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$SeriesTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableFilterComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
-  ComposableFilter episodesRefs(
-      ComposableFilter Function($$EpisodesTableFilterComposer f) f) {
-    final $$EpisodesTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> episodesRefs(
+      Expression<bool> Function($$EpisodesTableFilterComposer f) f) {
+    final $$EpisodesTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.episodes,
+        referencedTable: $db.episodes,
         getReferencedColumn: (t) => t.seasonid,
-        builder: (joinBuilder, parentComposers) =>
-            $$EpisodesTableFilterComposer(ComposerState(
-                $state.db, $state.db.episodes, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$EpisodesTableFilterComposer(
+              $db: $db,
+              $table: $db.episodes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
 
 class $$SeasonsTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $SeasonsTable> {
-  $$SeasonsTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $SeasonsTable> {
+  $$SeasonsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get number => $state.composableBuilder(
-      column: $state.table.number,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get number => $composableBuilder(
+      column: $table.number, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get seasonFolder => $state.composableBuilder(
-      column: $state.table.seasonFolder,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get seasonFolder => $composableBuilder(
+      column: $table.seasonFolder,
+      builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get airDate => $state.composableBuilder(
-      column: $state.table.airDate,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<DateTime> get airDate => $composableBuilder(
+      column: $table.airDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
 
   $$SeriesTableOrderingComposer get seriesid {
-    final $$SeriesTableOrderingComposer composer = $state.composerBuilder(
+    final $$SeriesTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesid,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$SeriesTableOrderingComposer(ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableOrderingComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
+  }
+}
+
+class $$SeasonsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeasonsTable> {
+  $$SeasonsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
+
+  GeneratedColumn<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => column);
+
+  GeneratedColumn<String> get seasonFolder => $composableBuilder(
+      column: $table.seasonFolder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get airDate =>
+      $composableBuilder(column: $table.airDate, builder: (column) => column);
+
+  GeneratedColumn<double> get vote =>
+      $composableBuilder(column: $table.vote, builder: (column) => column);
+
+  GeneratedColumn<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => column);
+
+  $$SeriesTableAnnotationComposer get seriesid {
+    final $$SeriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.seriesid,
+        referencedTable: $db.series,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<T> episodesRefs<T extends Object>(
+      Expression<T> Function($$EpisodesTableAnnotationComposer a) f) {
+    final $$EpisodesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.episodes,
+        getReferencedColumn: (t) => t.seasonid,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$EpisodesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.episodes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
   }
 }
 
@@ -4913,6 +5168,7 @@ class $$SeasonsTableTableManager extends RootTableManager<
     Season,
     $$SeasonsTableFilterComposer,
     $$SeasonsTableOrderingComposer,
+    $$SeasonsTableAnnotationComposer,
     $$SeasonsTableCreateCompanionBuilder,
     $$SeasonsTableUpdateCompanionBuilder,
     (Season, $$SeasonsTableReferences),
@@ -4922,10 +5178,12 @@ class $$SeasonsTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$SeasonsTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$SeasonsTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$SeasonsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeasonsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeasonsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<int> number = const Value.absent(),
@@ -4993,6 +5251,7 @@ class $$SeasonsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
+                      dynamic,
                       dynamic>>(state) {
                 if (seriesid) {
                   state = state.withJoin(
@@ -5010,7 +5269,7 @@ class $$SeasonsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (episodesRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Season, $SeasonsTable, Episode>(
                         currentTable: table,
                         referencedTable:
                             $$SeasonsTableReferences._episodesRefsTable(db),
@@ -5034,6 +5293,7 @@ typedef $$SeasonsTableProcessedTableManager = ProcessedTableManager<
     Season,
     $$SeasonsTableFilterComposer,
     $$SeasonsTableOrderingComposer,
+    $$SeasonsTableAnnotationComposer,
     $$SeasonsTableCreateCompanionBuilder,
     $$SeasonsTableUpdateCompanionBuilder,
     (Season, $$SeasonsTableReferences),
@@ -5077,10 +5337,11 @@ final class $$EpisodesTableReferences
   static $SeasonsTable _seasonidTable(_$AppDatabase db) => db.seasons
       .createAlias($_aliasNameGenerator(db.episodes.seasonid, db.seasons.id));
 
-  $$SeasonsTableProcessedTableManager? get seasonid {
-    if ($_item.seasonid == null) return null;
+  $$SeasonsTableProcessedTableManager get seasonid {
+    final $_column = $_itemColumn<int>('seasonid')!;
+
     final manager = $$SeasonsTableTableManager($_db, $_db.seasons)
-        .filter((f) => f.id($_item.seasonid!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_seasonidTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -5089,143 +5350,190 @@ final class $$EpisodesTableReferences
 }
 
 class $$EpisodesTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $EpisodesTable> {
-  $$EpisodesTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $EpisodesTable> {
+  $$EpisodesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get number => $state.composableBuilder(
-      column: $state.table.number,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get number => $composableBuilder(
+      column: $table.number, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get filePath => $state.composableBuilder(
-      column: $state.table.filePath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get filePath => $composableBuilder(
+      column: $table.filePath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get airDate => $state.composableBuilder(
-      column: $state.table.airDate,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<DateTime> get airDate => $composableBuilder(
+      column: $table.airDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchedTime => $state.composableBuilder(
-      column: $state.table.watchedTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get runTime => $state.composableBuilder(
-      column: $state.table.runTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get runTime => $composableBuilder(
+      column: $table.runTime, builder: (column) => ColumnFilters(column));
 
   $$SeasonsTableFilterComposer get seasonid {
-    final $$SeasonsTableFilterComposer composer = $state.composerBuilder(
+    final $$SeasonsTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seasonid,
-        referencedTable: $state.db.seasons,
+        referencedTable: $db.seasons,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$SeasonsTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.seasons, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeasonsTableFilterComposer(
+              $db: $db,
+              $table: $db.seasons,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
 
 class $$EpisodesTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $EpisodesTable> {
-  $$EpisodesTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $EpisodesTable> {
+  $$EpisodesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get number => $state.composableBuilder(
-      column: $state.table.number,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get number => $composableBuilder(
+      column: $table.number, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get overview => $state.composableBuilder(
-      column: $state.table.overview,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get overview => $composableBuilder(
+      column: $table.overview, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get filePath => $state.composableBuilder(
-      column: $state.table.filePath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get filePath => $composableBuilder(
+      column: $table.filePath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get posterPath => $state.composableBuilder(
-      column: $state.table.posterPath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get airDate => $state.composableBuilder(
-      column: $state.table.airDate,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<DateTime> get airDate => $composableBuilder(
+      column: $table.airDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get vote => $state.composableBuilder(
-      column: $state.table.vote,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get vote => $composableBuilder(
+      column: $table.vote, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchedTime => $state.composableBuilder(
-      column: $state.table.watchedTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get watchStatus => $state.composableBuilder(
-      column: $state.table.watchStatus,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get runTime => $state.composableBuilder(
-      column: $state.table.runTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get runTime => $composableBuilder(
+      column: $table.runTime, builder: (column) => ColumnOrderings(column));
 
   $$SeasonsTableOrderingComposer get seasonid {
-    final $$SeasonsTableOrderingComposer composer = $state.composerBuilder(
+    final $$SeasonsTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seasonid,
-        referencedTable: $state.db.seasons,
+        referencedTable: $db.seasons,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$SeasonsTableOrderingComposer(ComposerState(
-                $state.db, $state.db.seasons, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeasonsTableOrderingComposer(
+              $db: $db,
+              $table: $db.seasons,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$EpisodesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EpisodesTable> {
+  $$EpisodesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get posterPath => $composableBuilder(
+      column: $table.posterPath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get airDate =>
+      $composableBuilder(column: $table.airDate, builder: (column) => column);
+
+  GeneratedColumn<double> get vote =>
+      $composableBuilder(column: $table.vote, builder: (column) => column);
+
+  GeneratedColumn<int> get watchedTime => $composableBuilder(
+      column: $table.watchedTime, builder: (column) => column);
+
+  GeneratedColumn<int> get watchStatus => $composableBuilder(
+      column: $table.watchStatus, builder: (column) => column);
+
+  GeneratedColumn<int> get runTime =>
+      $composableBuilder(column: $table.runTime, builder: (column) => column);
+
+  $$SeasonsTableAnnotationComposer get seasonid {
+    final $$SeasonsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.seasonid,
+        referencedTable: $db.seasons,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeasonsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.seasons,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
@@ -5236,6 +5544,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
     Episode,
     $$EpisodesTableFilterComposer,
     $$EpisodesTableOrderingComposer,
+    $$EpisodesTableAnnotationComposer,
     $$EpisodesTableCreateCompanionBuilder,
     $$EpisodesTableUpdateCompanionBuilder,
     (Episode, $$EpisodesTableReferences),
@@ -5245,10 +5554,12 @@ class $$EpisodesTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$EpisodesTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$EpisodesTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$EpisodesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EpisodesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EpisodesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<int> seasonid = const Value.absent(),
@@ -5328,6 +5639,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
+                      dynamic,
                       dynamic>>(state) {
                 if (seasonid) {
                   state = state.withJoin(
@@ -5356,6 +5668,7 @@ typedef $$EpisodesTableProcessedTableManager = ProcessedTableManager<
     Episode,
     $$EpisodesTableFilterComposer,
     $$EpisodesTableOrderingComposer,
+    $$EpisodesTableAnnotationComposer,
     $$EpisodesTableCreateCompanionBuilder,
     $$EpisodesTableUpdateCompanionBuilder,
     (Episode, $$EpisodesTableReferences),
@@ -5383,7 +5696,7 @@ final class $$ActorsTableReferences
 
   $$MovieCastTableProcessedTableManager get movieCastRefs {
     final manager = $$MovieCastTableTableManager($_db, $_db.movieCast)
-        .filter((f) => f.actorId.id($_item.id));
+        .filter((f) => f.actorId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_movieCastRefsTable($_db));
     return ProcessedTableManager(
@@ -5397,7 +5710,7 @@ final class $$ActorsTableReferences
 
   $$TvCastTableProcessedTableManager get tvCastRefs {
     final manager = $$TvCastTableTableManager($_db, $_db.tvCast)
-        .filter((f) => f.actorId.id($_item.id));
+        .filter((f) => f.actorId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tvCastRefsTable($_db));
     return ProcessedTableManager(
@@ -5406,67 +5719,144 @@ final class $$ActorsTableReferences
 }
 
 class $$ActorsTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $ActorsTable> {
-  $$ActorsTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ActorsTable> {
+  $$ActorsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get profilePath => $state.composableBuilder(
-      column: $state.table.profilePath,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get profilePath => $composableBuilder(
+      column: $table.profilePath, builder: (column) => ColumnFilters(column));
 
-  ComposableFilter movieCastRefs(
-      ComposableFilter Function($$MovieCastTableFilterComposer f) f) {
-    final $$MovieCastTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> movieCastRefs(
+      Expression<bool> Function($$MovieCastTableFilterComposer f) f) {
+    final $$MovieCastTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.movieCast,
+        referencedTable: $db.movieCast,
         getReferencedColumn: (t) => t.actorId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MovieCastTableFilterComposer(ComposerState(
-                $state.db, $state.db.movieCast, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieCastTableFilterComposer(
+              $db: $db,
+              $table: $db.movieCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 
-  ComposableFilter tvCastRefs(
-      ComposableFilter Function($$TvCastTableFilterComposer f) f) {
-    final $$TvCastTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> tvCastRefs(
+      Expression<bool> Function($$TvCastTableFilterComposer f) f) {
+    final $$TvCastTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.tvCast,
+        referencedTable: $db.tvCast,
         getReferencedColumn: (t) => t.actorId,
-        builder: (joinBuilder, parentComposers) => $$TvCastTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.tvCast, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvCastTableFilterComposer(
+              $db: $db,
+              $table: $db.tvCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
 
 class $$ActorsTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $ActorsTable> {
-  $$ActorsTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ActorsTable> {
+  $$ActorsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get profilePath => $state.composableBuilder(
-      column: $state.table.profilePath,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get profilePath => $composableBuilder(
+      column: $table.profilePath, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ActorsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActorsTable> {
+  $$ActorsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get profilePath => $composableBuilder(
+      column: $table.profilePath, builder: (column) => column);
+
+  Expression<T> movieCastRefs<T extends Object>(
+      Expression<T> Function($$MovieCastTableAnnotationComposer a) f) {
+    final $$MovieCastTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.movieCast,
+        getReferencedColumn: (t) => t.actorId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieCastTableAnnotationComposer(
+              $db: $db,
+              $table: $db.movieCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> tvCastRefs<T extends Object>(
+      Expression<T> Function($$TvCastTableAnnotationComposer a) f) {
+    final $$TvCastTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tvCast,
+        getReferencedColumn: (t) => t.actorId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvCastTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tvCast,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ActorsTableTableManager extends RootTableManager<
@@ -5475,6 +5865,7 @@ class $$ActorsTableTableManager extends RootTableManager<
     Actor,
     $$ActorsTableFilterComposer,
     $$ActorsTableOrderingComposer,
+    $$ActorsTableAnnotationComposer,
     $$ActorsTableCreateCompanionBuilder,
     $$ActorsTableUpdateCompanionBuilder,
     (Actor, $$ActorsTableReferences),
@@ -5484,10 +5875,12 @@ class $$ActorsTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$ActorsTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$ActorsTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$ActorsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActorsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActorsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -5523,7 +5916,8 @@ class $$ActorsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (movieCastRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Actor, $ActorsTable,
+                            MovieCastData>(
                         currentTable: table,
                         referencedTable:
                             $$ActorsTableReferences._movieCastRefsTable(db),
@@ -5535,7 +5929,7 @@ class $$ActorsTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.actorId == item.id),
                         typedResults: items),
                   if (tvCastRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Actor, $ActorsTable, TvCastData>(
                         currentTable: table,
                         referencedTable:
                             $$ActorsTableReferences._tvCastRefsTable(db),
@@ -5558,6 +5952,7 @@ typedef $$ActorsTableProcessedTableManager = ProcessedTableManager<
     Actor,
     $$ActorsTableFilterComposer,
     $$ActorsTableOrderingComposer,
+    $$ActorsTableAnnotationComposer,
     $$ActorsTableCreateCompanionBuilder,
     $$ActorsTableUpdateCompanionBuilder,
     (Actor, $$ActorsTableReferences),
@@ -5585,10 +5980,11 @@ final class $$MovieCastTableReferences
   static $ActorsTable _actorIdTable(_$AppDatabase db) => db.actors
       .createAlias($_aliasNameGenerator(db.movieCast.actorId, db.actors.id));
 
-  $$ActorsTableProcessedTableManager? get actorId {
-    if ($_item.actorId == null) return null;
+  $$ActorsTableProcessedTableManager get actorId {
+    final $_column = $_itemColumn<int>('actor_id')!;
+
     final manager = $$ActorsTableTableManager($_db, $_db.actors)
-        .filter((f) => f.id($_item.actorId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_actorIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -5599,10 +5995,11 @@ final class $$MovieCastTableReferences
       db.moviesTable.createAlias(
           $_aliasNameGenerator(db.movieCast.movieId, db.moviesTable.id));
 
-  $$MoviesTableTableProcessedTableManager? get movieId {
-    if ($_item.movieId == null) return null;
+  $$MoviesTableTableProcessedTableManager get movieId {
+    final $_column = $_itemColumn<int>('movie_id')!;
+
     final manager = $$MoviesTableTableTableManager($_db, $_db.moviesTable)
-        .filter((f) => f.id($_item.movieId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_movieIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -5611,77 +6008,169 @@ final class $$MovieCastTableReferences
 }
 
 class $$MovieCastTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MovieCastTable> {
-  $$MovieCastTableFilterComposer(super.$state);
-  ColumnFilters<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MovieCastTable> {
+  $$MovieCastTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get as => $state.composableBuilder(
-      column: $state.table.as,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get as => $composableBuilder(
+      column: $table.as, builder: (column) => ColumnFilters(column));
 
   $$ActorsTableFilterComposer get actorId {
-    final $$ActorsTableFilterComposer composer = $state.composerBuilder(
+    final $$ActorsTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.actorId,
-        referencedTable: $state.db.actors,
+        referencedTable: $db.actors,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$ActorsTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.actors, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableFilterComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$MoviesTableTableFilterComposer get movieId {
-    final $$MoviesTableTableFilterComposer composer = $state.composerBuilder(
+    final $$MoviesTableTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.movieId,
-        referencedTable: $state.db.moviesTable,
+        referencedTable: $db.moviesTable,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MoviesTableTableFilterComposer(ComposerState($state.db,
-                $state.db.moviesTable, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableFilterComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
 
 class $$MovieCastTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MovieCastTable> {
-  $$MovieCastTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MovieCastTable> {
+  $$MovieCastTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get as => $state.composableBuilder(
-      column: $state.table.as,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get as => $composableBuilder(
+      column: $table.as, builder: (column) => ColumnOrderings(column));
 
   $$ActorsTableOrderingComposer get actorId {
-    final $$ActorsTableOrderingComposer composer = $state.composerBuilder(
+    final $$ActorsTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.actorId,
-        referencedTable: $state.db.actors,
+        referencedTable: $db.actors,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$ActorsTableOrderingComposer(ComposerState(
-                $state.db, $state.db.actors, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableOrderingComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$MoviesTableTableOrderingComposer get movieId {
-    final $$MoviesTableTableOrderingComposer composer = $state.composerBuilder(
+    final $$MoviesTableTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.movieId,
-        referencedTable: $state.db.moviesTable,
+        referencedTable: $db.moviesTable,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MoviesTableTableOrderingComposer(ComposerState($state.db,
-                $state.db.moviesTable, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$MovieCastTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MovieCastTable> {
+  $$MovieCastTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get as =>
+      $composableBuilder(column: $table.as, builder: (column) => column);
+
+  $$ActorsTableAnnotationComposer get actorId {
+    final $$ActorsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.actorId,
+        referencedTable: $db.actors,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$MoviesTableTableAnnotationComposer get movieId {
+    final $$MoviesTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.movieId,
+        referencedTable: $db.moviesTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
@@ -5692,6 +6181,7 @@ class $$MovieCastTableTableManager extends RootTableManager<
     MovieCastData,
     $$MovieCastTableFilterComposer,
     $$MovieCastTableOrderingComposer,
+    $$MovieCastTableAnnotationComposer,
     $$MovieCastTableCreateCompanionBuilder,
     $$MovieCastTableUpdateCompanionBuilder,
     (MovieCastData, $$MovieCastTableReferences),
@@ -5701,10 +6191,12 @@ class $$MovieCastTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$MovieCastTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$MovieCastTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$MovieCastTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MovieCastTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MovieCastTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> actorId = const Value.absent(),
             Value<int> movieId = const Value.absent(),
@@ -5754,6 +6246,7 @@ class $$MovieCastTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
+                      dynamic,
                       dynamic>>(state) {
                 if (actorId) {
                   state = state.withJoin(
@@ -5792,6 +6285,7 @@ typedef $$MovieCastTableProcessedTableManager = ProcessedTableManager<
     MovieCastData,
     $$MovieCastTableFilterComposer,
     $$MovieCastTableOrderingComposer,
+    $$MovieCastTableAnnotationComposer,
     $$MovieCastTableCreateCompanionBuilder,
     $$MovieCastTableUpdateCompanionBuilder,
     (MovieCastData, $$MovieCastTableReferences),
@@ -5818,7 +6312,7 @@ final class $$GenresTableReferences
 
   $$MovieGenresTableProcessedTableManager get movieGenresRefs {
     final manager = $$MovieGenresTableTableManager($_db, $_db.movieGenres)
-        .filter((f) => f.genreId.id($_item.id));
+        .filter((f) => f.genreId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_movieGenresRefsTable($_db));
     return ProcessedTableManager(
@@ -5832,7 +6326,7 @@ final class $$GenresTableReferences
 
   $$TvGenresTableProcessedTableManager get tvGenresRefs {
     final manager = $$TvGenresTableTableManager($_db, $_db.tvGenres)
-        .filter((f) => f.genreId.id($_item.id));
+        .filter((f) => f.genreId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tvGenresRefsTable($_db));
     return ProcessedTableManager(
@@ -5841,57 +6335,135 @@ final class $$GenresTableReferences
 }
 
 class $$GenresTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $GenresTable> {
-  $$GenresTableFilterComposer(super.$state);
-  ColumnFilters<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $GenresTable> {
+  $$GenresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ComposableFilter movieGenresRefs(
-      ComposableFilter Function($$MovieGenresTableFilterComposer f) f) {
-    final $$MovieGenresTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> movieGenresRefs(
+      Expression<bool> Function($$MovieGenresTableFilterComposer f) f) {
+    final $$MovieGenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.movieGenres,
+        referencedTable: $db.movieGenres,
         getReferencedColumn: (t) => t.genreId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MovieGenresTableFilterComposer(ComposerState($state.db,
-                $state.db.movieGenres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieGenresTableFilterComposer(
+              $db: $db,
+              $table: $db.movieGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 
-  ComposableFilter tvGenresRefs(
-      ComposableFilter Function($$TvGenresTableFilterComposer f) f) {
-    final $$TvGenresTableFilterComposer composer = $state.composerBuilder(
+  Expression<bool> tvGenresRefs(
+      Expression<bool> Function($$TvGenresTableFilterComposer f) f) {
+    final $$TvGenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.tvGenres,
+        referencedTable: $db.tvGenres,
         getReferencedColumn: (t) => t.genreId,
-        builder: (joinBuilder, parentComposers) =>
-            $$TvGenresTableFilterComposer(ComposerState(
-                $state.db, $state.db.tvGenres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvGenresTableFilterComposer(
+              $db: $db,
+              $table: $db.tvGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
 
 class $$GenresTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $GenresTable> {
-  $$GenresTableOrderingComposer(super.$state);
-  ColumnOrderings<int> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $GenresTable> {
+  $$GenresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+}
+
+class $$GenresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenresTable> {
+  $$GenresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> movieGenresRefs<T extends Object>(
+      Expression<T> Function($$MovieGenresTableAnnotationComposer a) f) {
+    final $$MovieGenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.movieGenres,
+        getReferencedColumn: (t) => t.genreId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MovieGenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.movieGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> tvGenresRefs<T extends Object>(
+      Expression<T> Function($$TvGenresTableAnnotationComposer a) f) {
+    final $$TvGenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tvGenres,
+        getReferencedColumn: (t) => t.genreId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TvGenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tvGenres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$GenresTableTableManager extends RootTableManager<
@@ -5900,6 +6472,7 @@ class $$GenresTableTableManager extends RootTableManager<
     Genre,
     $$GenresTableFilterComposer,
     $$GenresTableOrderingComposer,
+    $$GenresTableAnnotationComposer,
     $$GenresTableCreateCompanionBuilder,
     $$GenresTableUpdateCompanionBuilder,
     (Genre, $$GenresTableReferences),
@@ -5909,10 +6482,12 @@ class $$GenresTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$GenresTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$GenresTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$GenresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GenresTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -5945,7 +6520,7 @@ class $$GenresTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (movieGenresRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Genre, $GenresTable, MovieGenre>(
                         currentTable: table,
                         referencedTable:
                             $$GenresTableReferences._movieGenresRefsTable(db),
@@ -5957,7 +6532,7 @@ class $$GenresTableTableManager extends RootTableManager<
                             referencedItems.where((e) => e.genreId == item.id),
                         typedResults: items),
                   if (tvGenresRefs)
-                    await $_getPrefetchedData(
+                    await $_getPrefetchedData<Genre, $GenresTable, TvGenre>(
                         currentTable: table,
                         referencedTable:
                             $$GenresTableReferences._tvGenresRefsTable(db),
@@ -5980,6 +6555,7 @@ typedef $$GenresTableProcessedTableManager = ProcessedTableManager<
     Genre,
     $$GenresTableFilterComposer,
     $$GenresTableOrderingComposer,
+    $$GenresTableAnnotationComposer,
     $$GenresTableCreateCompanionBuilder,
     $$GenresTableUpdateCompanionBuilder,
     (Genre, $$GenresTableReferences),
@@ -6006,10 +6582,11 @@ final class $$MovieGenresTableReferences
       db.moviesTable.createAlias(
           $_aliasNameGenerator(db.movieGenres.movieId, db.moviesTable.id));
 
-  $$MoviesTableTableProcessedTableManager? get movieId {
-    if ($_item.movieId == null) return null;
+  $$MoviesTableTableProcessedTableManager get movieId {
+    final $_column = $_itemColumn<int>('movie_id')!;
+
     final manager = $$MoviesTableTableTableManager($_db, $_db.moviesTable)
-        .filter((f) => f.id($_item.movieId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_movieIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6019,10 +6596,11 @@ final class $$MovieGenresTableReferences
   static $GenresTable _genreIdTable(_$AppDatabase db) => db.genres
       .createAlias($_aliasNameGenerator(db.movieGenres.genreId, db.genres.id));
 
-  $$GenresTableProcessedTableManager? get genreId {
-    if ($_item.genreId == null) return null;
+  $$GenresTableProcessedTableManager get genreId {
+    final $_column = $_itemColumn<int>('genre_id')!;
+
     final manager = $$GenresTableTableManager($_db, $_db.genres)
-        .filter((f) => f.id($_item.genreId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_genreIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6031,57 +6609,151 @@ final class $$MovieGenresTableReferences
 }
 
 class $$MovieGenresTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MovieGenresTable> {
-  $$MovieGenresTableFilterComposer(super.$state);
+    extends Composer<_$AppDatabase, $MovieGenresTable> {
+  $$MovieGenresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
   $$MoviesTableTableFilterComposer get movieId {
-    final $$MoviesTableTableFilterComposer composer = $state.composerBuilder(
+    final $$MoviesTableTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.movieId,
-        referencedTable: $state.db.moviesTable,
+        referencedTable: $db.moviesTable,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MoviesTableTableFilterComposer(ComposerState($state.db,
-                $state.db.moviesTable, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableFilterComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$GenresTableFilterComposer get genreId {
-    final $$GenresTableFilterComposer composer = $state.composerBuilder(
+    final $$GenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.genreId,
-        referencedTable: $state.db.genres,
+        referencedTable: $db.genres,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$GenresTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.genres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableFilterComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
 
 class $$MovieGenresTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MovieGenresTable> {
-  $$MovieGenresTableOrderingComposer(super.$state);
+    extends Composer<_$AppDatabase, $MovieGenresTable> {
+  $$MovieGenresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
   $$MoviesTableTableOrderingComposer get movieId {
-    final $$MoviesTableTableOrderingComposer composer = $state.composerBuilder(
+    final $$MoviesTableTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.movieId,
-        referencedTable: $state.db.moviesTable,
+        referencedTable: $db.moviesTable,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MoviesTableTableOrderingComposer(ComposerState($state.db,
-                $state.db.moviesTable, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$GenresTableOrderingComposer get genreId {
-    final $$GenresTableOrderingComposer composer = $state.composerBuilder(
+    final $$GenresTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.genreId,
-        referencedTable: $state.db.genres,
+        referencedTable: $db.genres,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$GenresTableOrderingComposer(ComposerState(
-                $state.db, $state.db.genres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableOrderingComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$MovieGenresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MovieGenresTable> {
+  $$MovieGenresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$MoviesTableTableAnnotationComposer get movieId {
+    final $$MoviesTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.movieId,
+        referencedTable: $db.moviesTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MoviesTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.moviesTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$GenresTableAnnotationComposer get genreId {
+    final $$GenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.genreId,
+        referencedTable: $db.genres,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
@@ -6092,6 +6764,7 @@ class $$MovieGenresTableTableManager extends RootTableManager<
     MovieGenre,
     $$MovieGenresTableFilterComposer,
     $$MovieGenresTableOrderingComposer,
+    $$MovieGenresTableAnnotationComposer,
     $$MovieGenresTableCreateCompanionBuilder,
     $$MovieGenresTableUpdateCompanionBuilder,
     (MovieGenre, $$MovieGenresTableReferences),
@@ -6101,10 +6774,12 @@ class $$MovieGenresTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$MovieGenresTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$MovieGenresTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$MovieGenresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MovieGenresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MovieGenresTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> movieId = const Value.absent(),
             Value<int> genreId = const Value.absent(),
@@ -6137,6 +6812,7 @@ class $$MovieGenresTableTableManager extends RootTableManager<
               explicitlyWatchedTables: [],
               addJoins: <
                   T extends TableManagerState<
+                      dynamic,
                       dynamic,
                       dynamic,
                       dynamic,
@@ -6184,6 +6860,7 @@ typedef $$MovieGenresTableProcessedTableManager = ProcessedTableManager<
     MovieGenre,
     $$MovieGenresTableFilterComposer,
     $$MovieGenresTableOrderingComposer,
+    $$MovieGenresTableAnnotationComposer,
     $$MovieGenresTableCreateCompanionBuilder,
     $$MovieGenresTableUpdateCompanionBuilder,
     (MovieGenre, $$MovieGenresTableReferences),
@@ -6207,10 +6884,11 @@ final class $$TvGenresTableReferences
   static $SeriesTable _seriesIdTable(_$AppDatabase db) => db.series
       .createAlias($_aliasNameGenerator(db.tvGenres.seriesId, db.series.id));
 
-  $$SeriesTableProcessedTableManager? get seriesId {
-    if ($_item.seriesId == null) return null;
+  $$SeriesTableProcessedTableManager get seriesId {
+    final $_column = $_itemColumn<int>('series_id')!;
+
     final manager = $$SeriesTableTableManager($_db, $_db.series)
-        .filter((f) => f.id($_item.seriesId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_seriesIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6220,10 +6898,11 @@ final class $$TvGenresTableReferences
   static $GenresTable _genreIdTable(_$AppDatabase db) => db.genres
       .createAlias($_aliasNameGenerator(db.tvGenres.genreId, db.genres.id));
 
-  $$GenresTableProcessedTableManager? get genreId {
-    if ($_item.genreId == null) return null;
+  $$GenresTableProcessedTableManager get genreId {
+    final $_column = $_itemColumn<int>('genre_id')!;
+
     final manager = $$GenresTableTableManager($_db, $_db.genres)
-        .filter((f) => f.id($_item.genreId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_genreIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6232,57 +6911,151 @@ final class $$TvGenresTableReferences
 }
 
 class $$TvGenresTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $TvGenresTable> {
-  $$TvGenresTableFilterComposer(super.$state);
+    extends Composer<_$AppDatabase, $TvGenresTable> {
+  $$TvGenresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
   $$SeriesTableFilterComposer get seriesId {
-    final $$SeriesTableFilterComposer composer = $state.composerBuilder(
+    final $$SeriesTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesId,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$SeriesTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableFilterComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$GenresTableFilterComposer get genreId {
-    final $$GenresTableFilterComposer composer = $state.composerBuilder(
+    final $$GenresTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.genreId,
-        referencedTable: $state.db.genres,
+        referencedTable: $db.genres,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$GenresTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.genres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableFilterComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
 
 class $$TvGenresTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $TvGenresTable> {
-  $$TvGenresTableOrderingComposer(super.$state);
+    extends Composer<_$AppDatabase, $TvGenresTable> {
+  $$TvGenresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
   $$SeriesTableOrderingComposer get seriesId {
-    final $$SeriesTableOrderingComposer composer = $state.composerBuilder(
+    final $$SeriesTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesId,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$SeriesTableOrderingComposer(ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableOrderingComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$GenresTableOrderingComposer get genreId {
-    final $$GenresTableOrderingComposer composer = $state.composerBuilder(
+    final $$GenresTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.genreId,
-        referencedTable: $state.db.genres,
+        referencedTable: $db.genres,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$GenresTableOrderingComposer(ComposerState(
-                $state.db, $state.db.genres, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableOrderingComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$TvGenresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TvGenresTable> {
+  $$TvGenresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$SeriesTableAnnotationComposer get seriesId {
+    final $$SeriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.seriesId,
+        referencedTable: $db.series,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$GenresTableAnnotationComposer get genreId {
+    final $$GenresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.genreId,
+        referencedTable: $db.genres,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$GenresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.genres,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
@@ -6293,6 +7066,7 @@ class $$TvGenresTableTableManager extends RootTableManager<
     TvGenre,
     $$TvGenresTableFilterComposer,
     $$TvGenresTableOrderingComposer,
+    $$TvGenresTableAnnotationComposer,
     $$TvGenresTableCreateCompanionBuilder,
     $$TvGenresTableUpdateCompanionBuilder,
     (TvGenre, $$TvGenresTableReferences),
@@ -6302,10 +7076,12 @@ class $$TvGenresTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$TvGenresTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$TvGenresTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$TvGenresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TvGenresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TvGenresTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> seriesId = const Value.absent(),
             Value<int> genreId = const Value.absent(),
@@ -6336,6 +7112,7 @@ class $$TvGenresTableTableManager extends RootTableManager<
               explicitlyWatchedTables: [],
               addJoins: <
                   T extends TableManagerState<
+                      dynamic,
                       dynamic,
                       dynamic,
                       dynamic,
@@ -6383,6 +7160,7 @@ typedef $$TvGenresTableProcessedTableManager = ProcessedTableManager<
     TvGenre,
     $$TvGenresTableFilterComposer,
     $$TvGenresTableOrderingComposer,
+    $$TvGenresTableAnnotationComposer,
     $$TvGenresTableCreateCompanionBuilder,
     $$TvGenresTableUpdateCompanionBuilder,
     (TvGenre, $$TvGenresTableReferences),
@@ -6410,10 +7188,11 @@ final class $$TvCastTableReferences
   static $ActorsTable _actorIdTable(_$AppDatabase db) => db.actors
       .createAlias($_aliasNameGenerator(db.tvCast.actorId, db.actors.id));
 
-  $$ActorsTableProcessedTableManager? get actorId {
-    if ($_item.actorId == null) return null;
+  $$ActorsTableProcessedTableManager get actorId {
+    final $_column = $_itemColumn<int>('actor_id')!;
+
     final manager = $$ActorsTableTableManager($_db, $_db.actors)
-        .filter((f) => f.id($_item.actorId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_actorIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6423,10 +7202,11 @@ final class $$TvCastTableReferences
   static $SeriesTable _seriesIdTable(_$AppDatabase db) => db.series
       .createAlias($_aliasNameGenerator(db.tvCast.seriesId, db.series.id));
 
-  $$SeriesTableProcessedTableManager? get seriesId {
-    if ($_item.seriesId == null) return null;
+  $$SeriesTableProcessedTableManager get seriesId {
+    final $_column = $_itemColumn<int>('series_id')!;
+
     final manager = $$SeriesTableTableManager($_db, $_db.series)
-        .filter((f) => f.id($_item.seriesId!));
+        .filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_seriesIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -6435,77 +7215,169 @@ final class $$TvCastTableReferences
 }
 
 class $$TvCastTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $TvCastTable> {
-  $$TvCastTableFilterComposer(super.$state);
-  ColumnFilters<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $TvCastTable> {
+  $$TvCastTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get as => $state.composableBuilder(
-      column: $state.table.as,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get as => $composableBuilder(
+      column: $table.as, builder: (column) => ColumnFilters(column));
 
   $$ActorsTableFilterComposer get actorId {
-    final $$ActorsTableFilterComposer composer = $state.composerBuilder(
+    final $$ActorsTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.actorId,
-        referencedTable: $state.db.actors,
+        referencedTable: $db.actors,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$ActorsTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.actors, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableFilterComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$SeriesTableFilterComposer get seriesId {
-    final $$SeriesTableFilterComposer composer = $state.composerBuilder(
+    final $$SeriesTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesId,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) => $$SeriesTableFilterComposer(
-            ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableFilterComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
 
 class $$TvCastTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $TvCastTable> {
-  $$TvCastTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $TvCastTable> {
+  $$TvCastTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get as => $state.composableBuilder(
-      column: $state.table.as,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get as => $composableBuilder(
+      column: $table.as, builder: (column) => ColumnOrderings(column));
 
   $$ActorsTableOrderingComposer get actorId {
-    final $$ActorsTableOrderingComposer composer = $state.composerBuilder(
+    final $$ActorsTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.actorId,
-        referencedTable: $state.db.actors,
+        referencedTable: $db.actors,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$ActorsTableOrderingComposer(ComposerState(
-                $state.db, $state.db.actors, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableOrderingComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 
   $$SeriesTableOrderingComposer get seriesId {
-    final $$SeriesTableOrderingComposer composer = $state.composerBuilder(
+    final $$SeriesTableOrderingComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.seriesId,
-        referencedTable: $state.db.series,
+        referencedTable: $db.series,
         getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$SeriesTableOrderingComposer(ComposerState(
-                $state.db, $state.db.series, joinBuilder, parentComposers)));
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableOrderingComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$TvCastTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TvCastTable> {
+  $$TvCastTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get as =>
+      $composableBuilder(column: $table.as, builder: (column) => column);
+
+  $$ActorsTableAnnotationComposer get actorId {
+    final $$ActorsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.actorId,
+        referencedTable: $db.actors,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ActorsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.actors,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$SeriesTableAnnotationComposer get seriesId {
+    final $$SeriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.seriesId,
+        referencedTable: $db.series,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SeriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.series,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return composer;
   }
 }
@@ -6516,6 +7388,7 @@ class $$TvCastTableTableManager extends RootTableManager<
     TvCastData,
     $$TvCastTableFilterComposer,
     $$TvCastTableOrderingComposer,
+    $$TvCastTableAnnotationComposer,
     $$TvCastTableCreateCompanionBuilder,
     $$TvCastTableUpdateCompanionBuilder,
     (TvCastData, $$TvCastTableReferences),
@@ -6525,10 +7398,12 @@ class $$TvCastTableTableManager extends RootTableManager<
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$TvCastTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$TvCastTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$TvCastTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TvCastTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TvCastTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> actorId = const Value.absent(),
             Value<int> seriesId = const Value.absent(),
@@ -6576,6 +7451,7 @@ class $$TvCastTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
+                      dynamic,
                       dynamic>>(state) {
                 if (actorId) {
                   state = state.withJoin(
@@ -6612,6 +7488,7 @@ typedef $$TvCastTableProcessedTableManager = ProcessedTableManager<
     TvCastData,
     $$TvCastTableFilterComposer,
     $$TvCastTableOrderingComposer,
+    $$TvCastTableAnnotationComposer,
     $$TvCastTableCreateCompanionBuilder,
     $$TvCastTableUpdateCompanionBuilder,
     (TvCastData, $$TvCastTableReferences),

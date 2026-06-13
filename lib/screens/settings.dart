@@ -48,18 +48,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickFolder(String key) async {
-    String? selectedDirectory = await FilePicker.platform.getDirectoryPath();
-    if (selectedDirectory != null) {
-      var box = await Hive.openBox('infoBox');
-      box.put(key, selectedDirectory);
-      setState(() {
-        if (key == 'MOVIES_DIR') {
-          moviesFolder = selectedDirectory;
-        } else if (key == 'SHOWS_DIR') {
-          showsFolder = selectedDirectory;
-        }
-      });
-    }
+    String? selectedDirectory = await FilePicker.getDirectoryPath();
+    var box = await Hive.openBox('infoBox');
+    box.put(key, selectedDirectory);
+    setState(() {
+      if (key == 'MOVIES_DIR') {
+        moviesFolder = selectedDirectory ?? '';
+      } else if (key == 'SHOWS_DIR') {
+        showsFolder = selectedDirectory ?? '';
+      }
+    });
   }
 
   Future<void> _updateSetting(String key, String value) async {

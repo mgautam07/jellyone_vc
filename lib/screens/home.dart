@@ -16,27 +16,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Future<List?> getMovies() {
+  Future<List?> getMovies() async {
     final database = AppDatabase();
-    final allMovies = (database.select(database.moviesTable)
+    final allMovies = await (database.select(database.moviesTable)
           ..where((tbl) => tbl.watchStatus.equals(0))
           ..orderBy([(t) => d.OrderingTerm.desc(t.releaseDate)])
           ..limit(9))
         .get();
     // print(allMovies);
-    database.close();
+    await database.close();
     return allMovies;
   }
 
-  Future<List?> getShows() {
+  Future<List?> getShows() async {
     final database = AppDatabase();
-    final allShows = (database.select(database.series)
+    final allShows = await (database.select(database.series)
           ..where((tbl) => tbl.watchStatus.equals(0))
           ..orderBy([(t) => d.OrderingTerm.desc(t.lastAirDate)])
           ..limit(9))
         .get();
     // print(allShows);
-    database.close();
+    await database.close();
     return allShows;
   }
 

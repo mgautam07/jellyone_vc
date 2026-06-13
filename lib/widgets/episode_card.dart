@@ -63,7 +63,7 @@ class EpisodeCard extends StatelessWidget {
                         height: 195,
                         width:
                             min(MediaQuery.of(context).size.width * 0.2, 350),
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha:0.1),
                       ),
                     ],
                   ),

@@ -170,7 +170,7 @@ class _SeriesInfoScreenState extends State<SeriesInfoScreen> {
     // getCastAndCrew(widget.movie.id);
   }
 
-  _launchWebsite(String uri) async {
+  void _launchWebsite(String uri) async {
     final Uri url = Uri.parse(uri);
     if (!await launchUrl(url)) {
       throw Exception('Could not launch $url');
@@ -199,7 +199,7 @@ class _SeriesInfoScreenState extends State<SeriesInfoScreen> {
                   ),
                 ),
                 Container(
-                  color: Colors.black.withOpacity(0.4),
+                  color: Colors.black.withValues(alpha: 0.4),
                 ),
               ],
             ),

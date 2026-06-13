@@ -80,7 +80,7 @@ class ContinueWatchingCard extends StatelessWidget {
                       Container(
                         height: 190,
                         width: 300,
-                        color: Colors.black.withOpacity(0.50),
+                        color: Colors.black.withValues(alpha:0.50),
                         child: const Center(
                           child: Icon(Icons.play_arrow_rounded, size: 35.0),
                         ),
@@ -97,7 +97,7 @@ class ContinueWatchingCard extends StatelessWidget {
                       Container(
                         height: 4,
                         width: max(10, 300 * time / 60 / runtime),
-                        color: Colors.blue.shade300.withOpacity(0.6),
+                        color: Colors.blue.shade300.withValues(alpha:0.6),
                       )
                     ],
                   ),

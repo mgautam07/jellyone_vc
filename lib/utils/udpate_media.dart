@@ -27,8 +27,10 @@ Future<void> updateMedia(List<dynamic> args) async {
   var showsDirectory = Directory(showsFolderPath!);
 
   // database.clearTable();
-  removeMoviesFromDb(database, log);
-  removeSeriesFromDb(database, log);
+  await Future.delayed(const Duration(seconds: 5));
+  await removeMoviesFromDb(database, log);
+  await Future.delayed(const Duration(seconds: 5));
+  await removeSeriesFromDb(database, log);
 
   //iterating movies over directories
   await for (var folder in moviesDirectory.list()) {
@@ -519,7 +521,7 @@ Future addEpisodeToDB(
   }
 }
 
-void removeMoviesFromDb(AppDatabase database, l.Logger log) async {
+Future<void> removeMoviesFromDb(AppDatabase database, l.Logger log) async {
   var allMovies = await database.getAllMovies();
   for (var i = 0; i < allMovies.length; i++) {
     File file = File(allMovies[i].videoFile);
@@ -532,7 +534,7 @@ void removeMoviesFromDb(AppDatabase database, l.Logger log) async {
   }
 }
 
-void removeSeriesFromDb(AppDatabase database, l.Logger log) async {
+Future<void> removeSeriesFromDb(AppDatabase database, l.Logger log) async {
   var allSeries = await database.select(database.series).get();
 
   for (int i = 0; i < allSeries.length; i++) {

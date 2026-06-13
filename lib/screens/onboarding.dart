@@ -131,8 +131,7 @@ class OnboardingScreen extends StatelessWidget {
                                     child: IconButton.filled(
                                         onPressed: () async {
                                           String? selectedDirectory =
-                                              await FilePicker.platform
-                                                  .getDirectoryPath();
+                                              await FilePicker.getDirectoryPath();
                                           _moviesFolderController.text =
                                               selectedDirectory ??
                                                   'Invalid Selection';
@@ -163,8 +162,7 @@ class OnboardingScreen extends StatelessWidget {
                                     child: IconButton.filled(
                                         onPressed: () async {
                                           String? selectedDirectory =
-                                              await FilePicker.platform
-                                                  .getDirectoryPath();
+                                              await FilePicker.getDirectoryPath();
                                           _showsFolderController.text =
                                               selectedDirectory ??
                                                   'Invalid Selection';

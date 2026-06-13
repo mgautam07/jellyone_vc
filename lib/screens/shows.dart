@@ -5,12 +5,12 @@ import 'package:jellyone/db/db.dart';
 import 'package:jellyone/theme/app_styles.dart';
 import 'package:jellyone/widgets/series_card.dart';
 
-Future<List?> getShows() {
+Future<List?> getShows() async {
   final database = AppDatabase();
-  final allShows = (database.select(database.series)
+  final allShows = await (database.select(database.series)
         ..orderBy([(t) => d.OrderingTerm.asc(t.name)]))
       .get();
-  database.close();
+  await database.close();
   return allShows;
 }
 
