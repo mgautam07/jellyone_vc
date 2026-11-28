@@ -52,7 +52,9 @@ class SeasonCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 5),
                     child: Text(
-                      'Season ${season.number}',
+                      season.number == 0
+                          ? 'Specials'
+                          : 'Season ${season.number}',
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style:

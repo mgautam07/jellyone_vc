@@ -106,6 +106,9 @@ class _MyHomePageState extends State<MyHomePage> {
         title: const Text('JellyOne'),
         centerTitle: true,
         backgroundColor: AppTheme.medium,
+        // No Material 3 accent tint, so it matches the title bar colour set
+        // in windows/runner/win32_window.cpp.
+        surfaceTintColor: Colors.transparent,
         elevation: 1,
       ),
       body: Row(

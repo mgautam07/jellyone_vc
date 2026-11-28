@@ -13,5 +13,7 @@ class Episodes extends Table {
   RealColumn get vote => real()();
   IntColumn get watchedTime => integer().withDefault(const Constant(0))();
   IntColumn get watchStatus => integer().withDefault(const Constant(0))();
+  /// When playback progress was last saved; orders "Continue watching".
+  DateTimeColumn get lastWatched => dateTime().nullable()();
   IntColumn get runTime => integer()();
 }

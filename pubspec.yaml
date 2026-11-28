@@ -37,6 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.6
   video_parser: ^1.0.2
   tmdb_api: ^2.2.0
+  dio: ^5.9.2
   path_provider: ^2.1.3
   drift: ^2.18.0
   sqlite3_flutter_libs: ^0.5.24
@@ -64,6 +65,36 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.18.0
   build_runner: ^2.4.9
+
+# media_kit is still developed on GitHub, but nothing has been published to
+# pub.dev since Dec 2025. Pinned to a commit so builds stay reproducible; the
+# Windows libs at this commit bundle libmpv 2024-10-21 instead of 2023-09-24.
+# To update, change every `ref` to a newer commit from
+# https://github.com/media-kit/media-kit/commits/main
+dependency_overrides:
+  media_kit:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: media_kit
+  media_kit_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: media_kit_video
+  media_kit_libs_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 16ea5564266ae7e6a53df62c6cff4ba69e9288d9
+      path: libs/universal/media_kit_libs_video
+  # One commit before 7102e7da (Jan 2026), which adds `cmake_policy(SET
+  # CMP0175 NEW)` without a guard and so needs CMake 3.31+; the CMake bundled
+  # with VS 2022 Build Tools is 3.30. That commit only silenced a warning.
+  media_kit_libs_windows_video:
+    git:
+      url: https://github.com/media-kit/media-kit.git
+      ref: 128d3e313a7e273f71bd2e0bec9cdb252405116e
+      path: libs/windows/media_kit_libs_windows_video
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

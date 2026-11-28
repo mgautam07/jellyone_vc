@@ -7,8 +7,10 @@ import 'package:jellyone/db/db.dart';
 import 'package:jellyone/screens/video_player.dart';
 import 'package:jellyone/theme/app_styles.dart';
 import 'package:jellyone/widgets/cast_card.dart';
+import 'package:jellyone/widgets/title_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jellyone/utils/custom_scroll.dart';
+import 'package:jellyone/utils/watch_progress.dart';
 
 Future<List<String>> getGenres(int id) async {
   final database = AppDatabase();
@@ -219,11 +221,9 @@ class _MediaInfoScreenState extends State<MediaInfoScreen> {
                             max(MediaQuery.of(context).size.width * 0.3, 400),
                       ),
                       Center(
-                        child: Image(
-                          image: FastCachedImageProvider(
-                              'https://image.tmdb.org/t/p/original${widget.movie.logoPath}'),
-                          height: 120,
-                          width: 400,
+                        child: TitleLogo(
+                          logoPath: widget.movie.logoPath,
+                          title: widget.movie.name,
                         ),
                       ),
                     ],
@@ -326,14 +326,26 @@ class _MediaInfoScreenState extends State<MediaInfoScreen> {
                                 child: const Icon(Icons.play_arrow)),
                             TextButton(
                               onPressed: () {
+                                final newState = tempState == 2
+                                    ? watchStatusUnwatched
+                                    : watchStatusWatched;
                                 final database = AppDatabase();
-                                (database.update(database.moviesTable)
-                                  ..where(
-                                      (tbl) => tbl.id.equals(widget.movie.id))
-                                  ..write(MoviesTableCompanion(
-                                      watchStatus:
-                                          d.Value(tempState == 2 ? 0 : 2))));
-                                database.close();
+                                // Through the progress queue so the write
+                                // finishes before close and the Continue
+                                // watching row reloads.
+                                trackProgressSave(() =>
+                                        (database.update(database.moviesTable)
+                                              ..where((tbl) =>
+                                                  tbl.id.equals(widget.movie.id)))
+                                            .write(MoviesTableCompanion(
+                                          watchStatus: d.Value(newState),
+                                          // Unwatched starts from the beginning.
+                                          watchedTime:
+                                              newState == watchStatusUnwatched
+                                                  ? const d.Value(0)
+                                                  : const d.Value.absent(),
+                                        )))
+                                    .whenComplete(database.close);
                                 setState(() {
                                   tempState = tempState == 2 ? 0 : 2;
                                 });

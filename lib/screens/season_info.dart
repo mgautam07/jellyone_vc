@@ -7,6 +7,7 @@ import 'package:fast_cached_network_image/fast_cached_network_image.dart';
 import 'package:jellyone/db/db.dart';
 import 'package:jellyone/theme/app_styles.dart';
 import 'package:jellyone/widgets/episode_card.dart';
+import 'package:jellyone/widgets/title_logo.dart';
 
 Future<List<Episode>> getEpisodes(int id) async {
   final database = AppDatabase();
@@ -124,11 +125,9 @@ class _SeasonInfoScreenState extends State<SeasonInfoScreen> {
                                   MediaQuery.of(context).size.width * 0.3, 400),
                             ),
                             Center(
-                              child: Image(
-                                image: FastCachedImageProvider(
-                                    'https://image.tmdb.org/t/p/original${widget.logoPath}'),
-                                height: 120,
-                                width: 400,
+                              child: TitleLogo(
+                                logoPath: widget.logoPath,
+                                title: widget.name,
                               ),
                             ),
                           ],
