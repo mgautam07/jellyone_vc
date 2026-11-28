@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/material.dart';
 import 'package:jellyone/db/db.dart';
+import 'package:jellyone/utils/player_quality.dart';
 import 'package:jellyone/widgets/video_player_controls.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -30,6 +31,8 @@ class _VideoPlayerState extends State<VideoPlayer> {
 
   late final controller = VideoController(player);
 
+  late final outputSizer = VideoOutputSizer(player, controller);
+
   final ValueNotifier<Duration?> tempPosition = ValueNotifier(null);
   final ValueNotifier<double> playbackSpeed = ValueNotifier(1.0);
   final int skipDuration = 10;
@@ -37,6 +40,7 @@ class _VideoPlayerState extends State<VideoPlayer> {
   @override
   void initState() {
     super.initState();
+    applyQualitySettings(player);
     player.open(Media(widget.path));
     player.seek(Duration(seconds: widget.time));
   }
@@ -61,6 +65,7 @@ class _VideoPlayerState extends State<VideoPlayer> {
           watchedTime: d.Value(currentTime.inSeconds),
           watchStatus: d.Value(status))));
     database.close();
+    outputSizer.dispose();
     player.dispose();
     super.dispose();
   }
@@ -160,6 +165,8 @@ class _VideoPlayerState extends State<VideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    outputSizer.update(
+        MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.name),
