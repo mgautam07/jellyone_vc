@@ -96,7 +96,10 @@ class ContinueWatchingCard extends StatelessWidget {
                       ),
                       Container(
                         height: 4,
-                        width: max(10, 300 * time / 60 / runtime),
+                        // runtime is 0 for local specials with no TMDB data
+                        width: runtime > 0
+                            ? min(300, max(10, 300 * time / 60 / runtime))
+                            : 10,
                         color: Colors.blue.shade300.withValues(alpha:0.6),
                       )
                     ],
