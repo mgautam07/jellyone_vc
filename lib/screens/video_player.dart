@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/material.dart';
 import 'package:jellyone/db/db.dart';
 import 'package:jellyone/utils/player_quality.dart';
+import 'package:jellyone/utils/watch_progress.dart';
 import 'package:jellyone/widgets/video_player_controls.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -37,37 +39,58 @@ class _VideoPlayerState extends State<VideoPlayer> {
   final ValueNotifier<double> playbackSpeed = ValueNotifier(1.0);
   final int skipDuration = 10;
 
+  final database = AppDatabase();
+  Timer? _autosave;
+
   @override
   void initState() {
     super.initState();
     applyQualitySettings(player);
-    player.open(Media(widget.path));
-    player.seek(Duration(seconds: widget.time));
+    _openAtSavedPosition();
+    _autosave = Timer.periodic(progressSaveInterval, (_) {
+      if (player.state.playing) _saveProgress();
+    });
+  }
+
+  /// Opens the movie at its saved position. Read from the database rather
+  /// than trusting [VideoPlayer.time]: the screen that opened the player may
+  /// still hold the position from before the last viewing.
+  Future<void> _openAtSavedPosition() async {
+    // A save from the previous viewing may still be in flight.
+    await progressSaved;
+    final movie = await (database.select(database.moviesTable)
+          ..where((t) => t.id.equals(widget.id)))
+        .getSingleOrNull();
+    if (!mounted) return;
+    // Media.start is applied once the file has loaded; a seek right after
+    // open() could run before that and be lost.
+    await player.open(Media(widget.path,
+        start: movie == null
+            ? resumePosition(widget.time, watchStatusWatching)
+            : resumePosition(movie.watchedTime, movie.watchStatus)));
   }
 
   @override
   void dispose() {
     windowManager.setFullScreen(false);
-    final Duration currentTime = player.state.position;
-    final database = AppDatabase();
-
-    int status = 1;
-    if (player.state.duration.inSeconds - player.state.position.inSeconds >
-        600) {
-      status = 1;
-    } else {
-      status = 2;
-    }
-
-    (database.update(database.moviesTable)
-      ..where((tbl) => tbl.id.equals(widget.id))
-      ..write(MoviesTableCompanion(
-          watchedTime: d.Value(currentTime.inSeconds),
-          watchStatus: d.Value(status))));
-    database.close();
+    _autosave?.cancel();
+    // Close only after the save; closing first can drop it.
+    _saveProgress().whenComplete(database.close);
     outputSizer.dispose();
     player.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveProgress() {
+    final position = player.state.position;
+    final duration = player.state.duration;
+    // Nothing loaded yet (e.g. closed while opening): keep the saved position.
+    if (duration == Duration.zero) return progressSaved;
+    return trackProgressSave(() => (database.update(database.moviesTable)
+          ..where((tbl) => tbl.id.equals(widget.id)))
+        .write(MoviesTableCompanion(
+            watchedTime: d.Value(position.inSeconds),
+            watchStatus: d.Value(watchStatusFor(position, duration)))));
   }
 
   Widget _desktopBottomButtonBar(BuildContext context) {

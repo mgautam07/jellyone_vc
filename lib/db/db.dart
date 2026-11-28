@@ -162,6 +162,14 @@ class AppDatabase extends _$AppDatabase {
   }
 }
 
+/// The library scan and each screen open their own connection to the same
+/// file. Without a busy timeout SQLite fails at once with "database is
+/// locked" when another connection is writing, which silently dropped
+/// watch-progress saves.
+void _waitForLocks(Database db) {
+  db.execute('PRAGMA busy_timeout = 5000;');
+}
+
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationSupportDirectory();
@@ -174,7 +182,7 @@ LazyDatabase _openConnection() {
     final cacheBase = (await getTemporaryDirectory()).path;
     sqlite3.tempDirectory = cacheBase;
 
-    return NativeDatabase.createInBackground(file);
+    return NativeDatabase.createInBackground(file, setup: _waitForLocks);
   });
 }
 
@@ -189,7 +197,7 @@ Future<DriftIsolate> createDBIsolate() async {
       final dbFolder = await getApplicationSupportDirectory();
       final path = p.join(dbFolder.path, 'db.sqlite');
 
-      return NativeDatabase(File(path));
+      return NativeDatabase(File(path), setup: _waitForLocks);
     });
   });
 }

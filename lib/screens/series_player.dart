@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' as d;
 import 'package:flutter/material.dart';
 import 'package:jellyone/db/db.dart';
 import 'package:jellyone/utils/player_quality.dart';
+import 'package:jellyone/utils/watch_progress.dart';
 import 'package:jellyone/widgets/video_player_controls.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -37,6 +38,15 @@ class _VideoPlayerState extends State<VideoPlayer> {
   late final outputSizer = VideoOutputSizer(player, controller);
 
   final database = AppDatabase();
+
+  // Last known progress of the episode that is playing. Kept from the
+  // streams because, once the playlist moves on, player.state already
+  // describes the next episode.
+  int _index = -1;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  final List<StreamSubscription> _subscriptions = [];
+  Timer? _autosave;
   final ValueNotifier<Duration?> tempPosition = ValueNotifier(null);
   final ValueNotifier<double> playbackSpeed = ValueNotifier(1.0);
   final int skipDuration = 10;
@@ -44,46 +54,75 @@ class _VideoPlayerState extends State<VideoPlayer> {
   @override
   void initState() {
     super.initState();
-
     applyQualitySettings(player);
-    List<Media> items = [];
-    for (var i = 0; i < widget.path.length; i++) {
-      items.add(Media(widget.path[i]));
-    }
 
-    player.open(Playlist(items, index: widget.startIndex));
-    player.seek(Duration(seconds: widget.time));
+    _subscriptions.addAll([
+      player.stream.position.listen((p) => _position = p),
+      player.stream.duration.listen((d) => _duration = d),
+      player.stream.playlist.listen((playlist) {
+        if (playlist.index == _index) return;
+        // Moved to another episode: save the one that was playing.
+        _queueSave(_index, _position, _duration);
+        _index = playlist.index;
+        _position = Duration.zero;
+        _duration = Duration.zero;
+      }),
+    ]);
+
+    _openAtSavedPosition();
+    _autosave = Timer.periodic(progressSaveInterval, (_) {
+      if (player.state.playing) _queueSave(_index, _position, _duration);
+    });
+  }
+
+  /// Opens the playlist with the first episode at its saved position. Read
+  /// from the database rather than trusting [VideoPlayer.time]: the screen
+  /// that opened the player may hold the position from before the last
+  /// viewing.
+  Future<void> _openAtSavedPosition() async {
+    // A save from the previous viewing may still be in flight.
+    await progressSaved;
+    final episode = await (database.select(database.episodes)
+          ..where((e) => e.id.equals(widget.episodeIds[widget.startIndex])))
+        .getSingleOrNull();
+    if (!mounted) return;
+    final start = episode == null
+        ? resumePosition(widget.time, watchStatusWatching)
+        : resumePosition(episode.watchedTime, episode.watchStatus);
+
+    final items = [
+      for (var i = 0; i < widget.path.length; i++)
+        // Media.start is applied once the file has loaded; a seek right
+        // after open() could run before that and be lost.
+        Media(widget.path[i], start: i == widget.startIndex ? start : null),
+    ];
+    await player.open(Playlist(items, index: widget.startIndex));
   }
 
   @override
   void dispose() {
     windowManager.setFullScreen(false);
-    updateDB();
-    database.close();
+    _autosave?.cancel();
+    for (final s in _subscriptions) {
+      s.cancel();
+    }
+    // Close only after the pending writes; closing first loses them.
+    _queueSave(_index, _position, _duration).whenComplete(database.close);
     outputSizer.dispose();
     player.dispose();
     super.dispose();
   }
 
-  void updateDB() {
-    int playerTime = player.state.position.inSeconds;
-    int ep = player.state.playlist.index;
-    int dur = player.state.duration.inSeconds;
-    Future.delayed(const Duration(seconds: 4), () async {
-      if (dur - playerTime > 600) {
-        (database.update(database.episodes)
-          ..where((e) => e.id.equals(widget.episodeIds[ep]))
-          ..write(EpisodesCompanion(
-              watchStatus: const d.Value(1),
-              watchedTime: d.Value(playerTime))));
-      } else {
-        (database.update(database.episodes)
-          ..where((e) => e.id.equals(widget.episodeIds[ep]))
-          ..write(EpisodesCompanion(
-              watchStatus: const d.Value(2),
-              watchedTime: d.Value(playerTime))));
-      }
-    });
+  Future<void> _queueSave(int index, Duration position, Duration duration) {
+    // Nothing loaded yet (e.g. closed while opening): keep the saved position.
+    if (index < 0 || index >= widget.episodeIds.length) return progressSaved;
+    if (duration == Duration.zero) return progressSaved;
+    final id = widget.episodeIds[index];
+    return trackProgressSave(() => (database.update(database.episodes)
+          ..where((e) => e.id.equals(id)))
+        .write(EpisodesCompanion(
+            watchedTime: d.Value(position.inSeconds),
+            watchStatus: d.Value(watchStatusFor(position, duration)))));
   }
 
   Widget _desktopBottomButtonBar(BuildContext context) {
@@ -113,7 +152,6 @@ class _VideoPlayerState extends State<VideoPlayer> {
                 IconButton(
                   onPressed: () async {
                     await player.previous();
-                    updateDB();
                   },
                   icon: const Icon(Icons.skip_previous_rounded),
                 ),
@@ -148,7 +186,6 @@ class _VideoPlayerState extends State<VideoPlayer> {
                 IconButton(
                   onPressed: () async {
                     await player.next();
-                    updateDB();
                   },
                   icon: const Icon(Icons.skip_next_rounded),
                 ),
