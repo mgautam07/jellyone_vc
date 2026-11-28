@@ -11,6 +11,8 @@ import 'package:jellyone/db/db.dart';
 import 'package:jellyone/utils/media_names.dart';
 import 'package:jellyone/utils/tmdb_client.dart';
 import 'package:video_parser/video_parser.dart';
+import 'package:dio/dio.dart';
+import 'package:tmdb_api/tmdb_api.dart';
 
 Future<void> updateMedia(List<dynamic> args) async {
   final DriftIsolate isolate = args[1];
@@ -25,12 +27,21 @@ Future<void> updateMedia(List<dynamic> args) async {
   var log = await customLogger(envVars['LOG_PATH']);
   log.i('Media scan started');
 
+  Dio? dio;
   try {
-    await _scanLibrary(database, log, envVars, movieFolderPath, showsFolderPath);
+    // One client for the whole scan, so files reuse its HTTPS connection
+    // instead of each opening a new one.
+    dio = Dio(BaseOptions(receiveDataWhenStatusError: true));
+    final tmdb = createTmdbClient(
+        envVars['API_KEY']!, envVars['ACCESS_TOKEN']!,
+        dio: dio);
+    await _scanLibrary(
+        database, log, tmdb, movieFolderPath, showsFolderPath);
     log.i('Media scan finished');
   } catch (e, s) {
     log.f('Media scan failed', error: e, stackTrace: s);
   } finally {
+    dio?.close();
     await database.close();
     // Flushes buffered lines and stops the logger's timers so the scan
     // isolate can exit.
@@ -38,21 +49,27 @@ Future<void> updateMedia(List<dynamic> args) async {
   }
 }
 
-Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
+/// Pause after a library entry that needed TMDB, to go easy on the API.
+/// Entries already in the database are not delayed.
+const _apiPause = Duration(seconds: 5);
+
+Future<void> _pauseIfApiUsed(int requestsBefore) async {
+  if (tmdbRequestCount > requestsBefore) await Future.delayed(_apiPause);
+}
+
+Future<void> _scanLibrary(AppDatabase database, l.Logger log, TMDB tmdb,
     String? movieFolderPath, String? showsFolderPath) async {
   var moviesDirectory = Directory(movieFolderPath!);
   var showsDirectory = Directory(showsFolderPath!);
 
   // database.clearTable();
-  await Future.delayed(const Duration(seconds: 5));
   await removeMoviesFromDb(database, log);
-  await Future.delayed(const Duration(seconds: 5));
   await removeSeriesFromDb(database, log);
 
   //iterating movies over directories
   await for (var folder in moviesDirectory.list()) {
+    final requestsBefore = tmdbRequestCount;
     await FileSystemEntity.isDirectory(folder.path).then((isDir) async {
-      await Future.delayed(const Duration(seconds: 5));
       if (isDir) {
         //getting contents of the directory
         var movieDir = Directory(folder.path);
@@ -69,8 +86,8 @@ Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
           String name = path[path.length - 1];
           if (name.contains(RegExp(r'mkv|mp4|mov|avi|wmv|mpeg'))) {
             try {
-              await addMovieToDB(database, name, envVars['API_KEY']!,
-                  envVars['ACCESS_TOKEN']!, log, file.path, folder.path);
+              await addMovieToDB(
+                  database, name, tmdb, log, file.path, folder.path);
             } catch (e, s) {
               log.e('Movie: $name failed', error: e, stackTrace: s);
             }
@@ -89,19 +106,19 @@ Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
         String name = path[path.length - 1];
         if (name.contains(RegExp(r'mkv|mp4|mov|avi|wmv|mpeg'))) {
           try {
-            await addMovieToDB(database, name, envVars['API_KEY']!,
-                envVars['ACCESS_TOKEN']!, log, folder.path, null);
+            await addMovieToDB(database, name, tmdb, log, folder.path, null);
           } catch (e, s) {
             log.e('Movie: $name failed', error: e, stackTrace: s);
           }
         }
       }
     });
+    await _pauseIfApiUsed(requestsBefore);
   }
 
   await for (var folder in showsDirectory.list()) {
+    final requestsBefore = tmdbRequestCount;
     await FileSystemEntity.isDirectory(folder.path).then((isDir) async {
-      await Future.delayed(const Duration(seconds: 5));
       if (isDir) {
         //getting contents of the shows directory
         var movieDir = Directory(folder.path);
@@ -118,8 +135,8 @@ Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
           String name = path[path.length - 1];
           if (name.contains(RegExp(r'mkv|mp4|mov|avi|wmv|mpeg'))) {
             try {
-              await addEpisodeToDB(database, name, envVars['API_KEY']!,
-                  envVars['ACCESS_TOKEN']!, log, file.path, folder.path);
+              await addEpisodeToDB(
+                  database, name, tmdb, log, file.path, folder.path);
             } catch (e, s) {
               log.e('Episode: $name failed', error: e, stackTrace: s);
             }
@@ -127,14 +144,14 @@ Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
         }
       }
     });
+    await _pauseIfApiUsed(requestsBefore);
   }
 }
 
 Future addMovieToDB(
     AppDatabase database,
     String name,
-    String apiKey,
-    String accessToken,
+    TMDB tmdb,
     l.Logger log,
     String filePath,
     String? subsFolder) async {
@@ -167,8 +184,6 @@ Future addMovieToDB(
       return;
     }
   }
-
-  final tmdb = createTmdbClient(apiKey, accessToken);
 
   // search for movie from file name, falling back to a cleaned name and
   // then to no year
@@ -338,8 +353,7 @@ Future addMovieToDB(
 Future addEpisodeToDB(
     AppDatabase database,
     String name,
-    String apiKey,
-    String accessToken,
+    TMDB tmdb,
     l.Logger log,
     String filePath,
     String folderPath) async {
@@ -358,7 +372,6 @@ Future addEpisodeToDB(
     info['name'] = title;
   }
 
-  final tmdb = createTmdbClient(apiKey, accessToken);
   int seriesId = 0;
 
   final attempts = searchAttempts(info['name']!, info['year']);

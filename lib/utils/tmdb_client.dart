@@ -9,11 +9,20 @@ const _defaultTmdbHost = 'api.themoviedb.org';
 /// TMDB's alternate API domain; serves the same v3/v4 API.
 const tmdbApiHost = 'api.tmdb.org';
 
+/// Number of TMDB requests sent from this isolate, so the scan can tell
+/// whether a library entry needed the API or was served from the database.
+int tmdbRequestCount = 0;
+
 /// Creates a TMDB client whose requests go to [tmdbApiHost] instead of
 /// [_defaultTmdbHost].
-TMDB createTmdbClient(String apiKey, String accessToken) {
-  final dio = Dio(BaseOptions(receiveDataWhenStatusError: true));
+///
+/// Reuse one client for many lookups: each client keeps its own pool of
+/// HTTPS connections, so a shared client avoids a new TLS handshake per
+/// file. Call `close()` on [dio] when done to release the connections.
+TMDB createTmdbClient(String apiKey, String accessToken, {Dio? dio}) {
+  dio ??= Dio(BaseOptions(receiveDataWhenStatusError: true));
   dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+    tmdbRequestCount++;
     // tmdb_api sends full URLs via getUri/postUri, so the host is in `path`.
     options.path = options.path
         .replaceFirst('://$_defaultTmdbHost/', '://$tmdbApiHost/');
