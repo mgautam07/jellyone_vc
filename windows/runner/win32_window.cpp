@@ -16,15 +16,25 @@ namespace {
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
 #endif
 
-constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
+// Title bar colours (Windows 11 build 22000+; ignored on older versions).
+#ifndef DWMWA_BORDER_COLOR
+#define DWMWA_BORDER_COLOR 34
+#endif
+#ifndef DWMWA_CAPTION_COLOR
+#define DWMWA_CAPTION_COLOR 35
+#endif
+#ifndef DWMWA_TEXT_COLOR
+#define DWMWA_TEXT_COLOR 36
+#endif
 
-/// Registry key for app theme preference.
-///
-/// A value of 0 indicates apps should use dark mode. A non-zero or missing
-/// value indicates apps should use light mode.
-constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
-  L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
-constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
+/// AppTheme.medium (#252528), the app bar colour, so the title bar and the
+/// app bar read as one header instead of taking the Windows accent colour.
+constexpr COLORREF kTitleBarColor = RGB(0x25, 0x25, 0x28);
+
+/// AppTheme.text (white at 80%) as it looks on kTitleBarColor.
+constexpr COLORREF kTitleBarTextColor = RGB(0xD3, 0xD3, 0xD4);
+
+constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
 // The number of Win32Window objects that currently exist.
 static int g_active_window_count = 0;
@@ -273,16 +283,16 @@ void Win32Window::OnDestroy() {
 }
 
 void Win32Window::UpdateTheme(HWND const window) {
-  DWORD light_mode;
-  DWORD light_mode_size = sizeof(light_mode);
-  LSTATUS result = RegGetValue(HKEY_CURRENT_USER, kGetPreferredBrightnessRegKey,
-                               kGetPreferredBrightnessRegValue,
-                               RRF_RT_REG_DWORD, nullptr, &light_mode,
-                               &light_mode_size);
+  // The app is always dark, so keep the caption buttons light even when
+  // Windows is in light mode.
+  BOOL enable_dark_mode = TRUE;
+  DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
+                        &enable_dark_mode, sizeof(enable_dark_mode));
 
-  if (result == ERROR_SUCCESS) {
-    BOOL enable_dark_mode = light_mode == 0;
-    DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
-                          &enable_dark_mode, sizeof(enable_dark_mode));
-  }
+  DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR, &kTitleBarColor,
+                        sizeof(kTitleBarColor));
+  DwmSetWindowAttribute(window, DWMWA_BORDER_COLOR, &kTitleBarColor,
+                        sizeof(kTitleBarColor));
+  DwmSetWindowAttribute(window, DWMWA_TEXT_COLOR, &kTitleBarTextColor,
+                        sizeof(kTitleBarTextColor));
 }

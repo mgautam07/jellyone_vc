@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:jellyone/db/db.dart';
 import 'package:jellyone/utils/player_quality.dart';
 import 'package:jellyone/utils/watch_progress.dart';
+import 'package:jellyone/widgets/subtitle_overlay.dart';
 import 'package:jellyone/widgets/video_player_controls.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -204,13 +205,17 @@ class _VideoPlayerState extends State<VideoPlayer> {
           height: MediaQuery.of(context).size.height,
           child: Video(
             // subtitleViewConfiguration: SubtitleViewConfiguration(visible: false, style: subtileTextStyle(ref)),
-            controls: (state) => MovieControllerWidget(
-              videoController: controller,
-              bottomButtonBarWidget: _desktopBottomButtonBar(context),
-              tempDuration: (value) {
-                tempPosition.value = value;
-              },
-            ),
+            subtitleViewConfiguration: hiddenSubtitles,
+            controls: (state) => Stack(fit: StackFit.expand, children: [
+              SubtitleOverlay(player: player),
+              MovieControllerWidget(
+                videoController: controller,
+                bottomButtonBarWidget: _desktopBottomButtonBar(context),
+                tempDuration: (value) {
+                  tempPosition.value = value;
+                },
+              ),
+            ]),
             controller: controller,
           ),
         ),
