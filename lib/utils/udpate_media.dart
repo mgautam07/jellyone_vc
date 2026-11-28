@@ -23,7 +23,23 @@ Future<void> updateMedia(List<dynamic> args) async {
   final database = AppDatabase(connection);
 
   var log = await customLogger(envVars['LOG_PATH']);
+  log.i('Media scan started');
 
+  try {
+    await _scanLibrary(database, log, envVars, movieFolderPath, showsFolderPath);
+    log.i('Media scan finished');
+  } catch (e, s) {
+    log.f('Media scan failed', error: e, stackTrace: s);
+  } finally {
+    await database.close();
+    // Flushes buffered lines and stops the logger's timers so the scan
+    // isolate can exit.
+    await log.close();
+  }
+}
+
+Future<void> _scanLibrary(AppDatabase database, l.Logger log, dynamic envVars,
+    String? movieFolderPath, String? showsFolderPath) async {
   var moviesDirectory = Directory(movieFolderPath!);
   var showsDirectory = Directory(showsFolderPath!);
 
@@ -55,8 +71,8 @@ Future<void> updateMedia(List<dynamic> args) async {
             try {
               await addMovieToDB(database, name, envVars['API_KEY']!,
                   envVars['ACCESS_TOKEN']!, log, file.path, folder.path);
-            } catch (e) {
-              log.e(e);
+            } catch (e, s) {
+              log.e('Movie: $name failed', error: e, stackTrace: s);
             }
           }
         }
@@ -75,8 +91,8 @@ Future<void> updateMedia(List<dynamic> args) async {
           try {
             await addMovieToDB(database, name, envVars['API_KEY']!,
                 envVars['ACCESS_TOKEN']!, log, folder.path, null);
-          } catch (e) {
-            log.e(e);
+          } catch (e, s) {
+            log.e('Movie: $name failed', error: e, stackTrace: s);
           }
         }
       }
@@ -104,16 +120,14 @@ Future<void> updateMedia(List<dynamic> args) async {
             try {
               await addEpisodeToDB(database, name, envVars['API_KEY']!,
                   envVars['ACCESS_TOKEN']!, log, file.path, folder.path);
-            } catch (e) {
-              log.e(e);
+            } catch (e, s) {
+              log.e('Episode: $name failed', error: e, stackTrace: s);
             }
           }
         }
       }
     });
   }
-
-  await database.close();
 }
 
 Future addMovieToDB(

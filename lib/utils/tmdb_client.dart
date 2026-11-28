@@ -23,8 +23,9 @@ TMDB createTmdbClient(String apiKey, String accessToken) {
   return TMDB(
     ApiKeys(apiKey, accessToken),
     dio: dio,
+    // showLogs prints every request URL, which includes the API key.
     logConfig: const ConfigLogger(
-      showLogs: true,
+      showLogs: false,
       showErrorLogs: true,
     ),
   );
