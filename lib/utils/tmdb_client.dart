@@ -31,6 +31,48 @@ TMDB createTmdbClient(String apiKey, String accessToken) {
   );
 }
 
+/// Languages to request logos in: English, language-neutral, and the
+/// title's own language (e.g. `en,null`).
+String logoLanguages(String? originalLanguage) => {
+      'en',
+      'null',
+      if (originalLanguage != null && originalLanguage.isNotEmpty)
+        originalLanguage,
+    }.join(',');
+
+/// Picks a logo from a TMDB `logos` list: English first, then
+/// language-neutral, then the original language, then anything left.
+String? pickLogoPath(List logos, String? originalLanguage) {
+  for (final lang in ['en', null, originalLanguage]) {
+    for (final logo in logos) {
+      if (logo['iso_639_1'] == lang && logo['file_path'] != null) {
+        return logo['file_path'];
+      }
+    }
+  }
+  for (final logo in logos) {
+    if (logo['file_path'] != null) return logo['file_path'];
+  }
+  return null;
+}
+
+/// Logo path for a movie or show, or null when TMDB has none (or the
+/// request fails): a logo is nice to have, not required for import.
+Future<String?> fetchLogoPath(TMDB tmdb, int id, String? originalLanguage,
+    {required bool isMovie}) async {
+  try {
+    final langs = logoLanguages(originalLanguage);
+    final imgs = isMovie
+        ? await tmdb.v3.movies
+            .getImages(id, language: 'en', includeImageLanguage: langs)
+        : await tmdb.v3.tv
+            .getImages(id, language: 'en', includeImageLanguage: langs);
+    return pickLogoPath(imgs['logos'] ?? const [], originalLanguage);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// True when [e] is an HTTP 404 from TMDB.
 bool isNotFound(Object e) =>
     e is DioException && e.response?.statusCode == 404;

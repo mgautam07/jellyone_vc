@@ -13,7 +13,7 @@ bool isSampleFile(String fileName) => _sampleToken.hasMatch(fileName);
 final _releaseJunk = RegExp(
   r'(^|\s)(\d{3,4}p|4k|uhd|hdr|sdr|web-?dl|web-?rip|blu-?ray|brrip|bdrip|hdrip|'
   r'dvdrip|hdtv|amzn|nf|x26[45]|h\s?26[45]|hevc|av1|10bit|ddp?\d?|aac\d?|'
-  r'complete|multi|esubs?)(\s|$)',
+  r'complete|multi|esubs?|s\d{1,2}(e\d{1,3})?)(\s|$)',
   caseSensitive: false,
 );
 
@@ -41,6 +41,15 @@ String cleanTitle(String name, {String? year}) {
       .replaceAll(RegExp(r'\s+'), ' ')
       .replaceAll(RegExp(r'^[\s\-]+|[\s\-]+$'), '')
       .trim();
+}
+
+/// Title from the raw file name, for when the parser finds none. The parser
+/// needs a year to locate the title, so `John.Wick.2.1080p.Vegamovies.NL.mkv`
+/// parses to no name at all; this gives `John Wick 2`.
+String titleFromFileName(String fileName) {
+  final dot = fileName.lastIndexOf('.');
+  final base = dot > 0 ? fileName.substring(0, dot) : fileName;
+  return cleanTitle(base);
 }
 
 /// Ordered, de-duplicated search attempts: the parsed name with its year,

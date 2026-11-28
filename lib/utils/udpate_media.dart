@@ -148,9 +148,14 @@ Future addMovieToDB(
   }
 
   var info = parseName(name);
-  if (info.isEmpty || info['name'] == null) {
-    log.e('Movie: $name info not found');
-    return;
+  if ((info['name'] ?? '').isEmpty) {
+    final title = titleFromFileName(name);
+    if (title.isEmpty) {
+      log.e('Movie: $name info not found');
+      return;
+    }
+    log.i('Movie: $name has no parsed title, using "$title"');
+    info['name'] = title;
   }
 
   final attempts = searchAttempts(info['name']!, info['year']);
@@ -191,133 +196,139 @@ Future addMovieToDB(
     final imdbInfo = await tmdb.v3.movies.getDetails(id);
 
     if (imdbInfo.isNotEmpty) {
-      final imgs = await tmdb.v3.movies.getImages(id, language: 'en');
-      if (imgs.isNotEmpty && imgs['logos'].length > 0) {
-        final logoPath = imgs['logos'][0]['file_path'];
-        DateTime releaseDate = DateTime.parse(imdbInfo['release_date']);
-        String nonNullMovieName = matchedName;
-        try {
-          String? subtitleFolder = subsFolder;
-          if (subsFolder != null) {
-            String subs = p.join(subsFolder, 'Subs');
-            if (await Directory(subs).exists()) {
-              subtitleFolder = subs;
-            }
-            subs = p.join(subsFolder, 'subs');
-            if (await Directory(subs).exists()) {
-              subtitleFolder = subs;
-            }
-            subs = p.join(subsFolder, 'subtitles');
-            if (await Directory(subs).exists()) {
-              subtitleFolder = subs;
-            }
-            subs = p.join(subsFolder, 'Subtitles');
-            if (await Directory(subs).exists()) {
-              subtitleFolder = subs;
-            }
+      final logoPath = await fetchLogoPath(
+          tmdb, id, imdbInfo['original_language'],
+          isMovie: true);
+      if (logoPath == null) {
+        log.w('Movie: $matchedName has no logo on TMDB, showing title text');
+      }
+      // Unreleased or regional titles often lack a release date on TMDB.
+      DateTime releaseDate = DateTime.tryParse(imdbInfo['release_date'] ?? '') ??
+          DateTime(int.tryParse(info['year'] ?? '') ?? DateTime.now().year);
+      String nonNullMovieName = matchedName;
+      try {
+        String? subtitleFolder = subsFolder;
+        if (subsFolder != null) {
+          String subs = p.join(subsFolder, 'Subs');
+          if (await Directory(subs).exists()) {
+            subtitleFolder = subs;
           }
+          subs = p.join(subsFolder, 'subs');
+          if (await Directory(subs).exists()) {
+            subtitleFolder = subs;
+          }
+          subs = p.join(subsFolder, 'subtitles');
+          if (await Directory(subs).exists()) {
+            subtitleFolder = subs;
+          }
+          subs = p.join(subsFolder, 'Subtitles');
+          if (await Directory(subs).exists()) {
+            subtitleFolder = subs;
+          }
+        }
 
-          await database
-              .into($MoviesTableTable(database))
-              .insert(MoviesTableCompanion(
-                id: Value(imdbInfo['id']),
-                adult: Value(imdbInfo['adult']),
-                backdropPath: Value(imdbInfo['backdrop_path']),
-                name: Value(nonNullMovieName),
-                tagLine: Value(imdbInfo['tagline']),
-                overview: Value(imdbInfo['overview']),
-                posterPath: Value(imdbInfo['poster_path']),
-                logoPath: Value(logoPath ?? '/fcIKzqbhtlUeWOvYjFdkR8rZOAC.png'),
-                resolution: Value(info['resolution'] ?? 'unavailable'),
-                homePage: Value(imdbInfo['homepage']),
-                releaseDate: Value(releaseDate),
-                imdb: Value(imdbInfo['imdb_id']),
-                videoFile: Value(filePath),
-                subtitlesFolder: Value(subtitleFolder),
-                vote: Value(
-                    double.parse(imdbInfo['vote_average'].toStringAsFixed(1))),
-                runTime: Value(imdbInfo['runtime']),
-              ));
-          log.i('Movie: ${result['original_title']} inserted');
+        await database
+            .into($MoviesTableTable(database))
+            .insert(MoviesTableCompanion(
+              id: Value(imdbInfo['id']),
+              adult: Value(imdbInfo['adult']),
+              backdropPath: Value(imdbInfo['backdrop_path'] ?? ''),
+              name: Value(nonNullMovieName),
+              tagLine: Value(imdbInfo['tagline'] ?? ''),
+              overview: Value(imdbInfo['overview'] ?? ''),
+              posterPath: Value(imdbInfo['poster_path'] ?? ''),
+              logoPath: Value(logoPath ?? ''),
+              resolution: Value(info['resolution'] ?? 'unavailable'),
+              homePage: Value(imdbInfo['homepage'] ?? ''),
+              releaseDate: Value(releaseDate),
+              imdb: Value(imdbInfo['imdb_id'] ?? ''),
+              videoFile: Value(filePath),
+              subtitlesFolder: Value(subtitleFolder),
+              vote: Value(
+                  double.parse((imdbInfo['vote_average'] ?? 0).toStringAsFixed(1))),
+              runTime: Value(imdbInfo['runtime'] ?? 0),
+            ));
+        log.i('Movie: ${result['original_title']} inserted');
+      } catch (e) {
+        log.e(e);
+      }
+
+      log.i('------------------- adding genre --------------');
+      for (var genre in imdbInfo['genres']) {
+        try {
+          await database.into(database.genres).insertOnConflictUpdate(
+              GenresCompanion(
+                  id: Value(genre['id']), name: Value(genre['name'])));
+
+          await database.into(database.movieGenres).insertOnConflictUpdate(
+              MovieGenresCompanion(
+                  movieId: Value(imdbInfo['id']),
+                  genreId: Value(genre['id'])));
         } catch (e) {
           log.e(e);
         }
+      }
 
-        log.i('------------------- adding genre --------------');
-        for (var genre in imdbInfo['genres']) {
-          try {
-            await database.into(database.genres).insertOnConflictUpdate(
-                GenresCompanion(
-                    id: Value(genre['id']), name: Value(genre['name'])));
-
-            await database.into(database.movieGenres).insertOnConflictUpdate(
-                MovieGenresCompanion(
-                    movieId: Value(imdbInfo['id']),
-                    genreId: Value(genre['id'])));
-          } catch (e) {
-            log.e(e);
-          }
-        }
-
-        log.i('------------------- getting cast --------------');
-        final castInfo = await tmdb.v3.movies.getCredits(id);
-        if (castInfo.isNotEmpty) {
-          final cast = castInfo['cast'];
-          for (var i = 0; i < min(cast.length, 15); i++) {
-            if (cast[i]['profile_path'] == null) continue;
-            if (cast[i]['known_for_department'] == 'Acting') {
-              try {
-                await database.into(database.actors).insertOnConflictUpdate(
-                    ActorsCompanion.insert(
-                        id: Value(cast[i]['id']),
-                        name: cast[i]['name'],
-                        profilePath: cast[i]['profile_path']));
-                await database.into(database.movieCast).insertOnConflictUpdate(
-                    MovieCastCompanion(
-                        actorId: Value(cast[i]['id']),
-                        movieId: Value(id),
-                        role: const Value('Actor'),
-                        as: Value(cast[i]['character'])));
-                log.i('Cast: ${cast[i]['name']} inserted');
-              } catch (e) {
-                log.e(e);
-              }
-            }
-          }
-
-          final crew = castInfo['crew'];
-          for (var i = 0; i < crew.length; i++) {
-            if (crew[i]['profile_path'] == null) continue;
-            String role = crew[i]['job'];
-            if (role != 'Screenplay' &&
-                role != 'Producer' &&
-                role != 'Director') {
-              continue;
-            }
-            if (role == 'Screenplay') role = 'Writer';
-
+      log.i('------------------- getting cast --------------');
+      final castInfo = await tmdb.v3.movies.getCredits(id);
+      if (castInfo.isNotEmpty) {
+        final cast = castInfo['cast'];
+        for (var i = 0; i < min(cast.length, 15); i++) {
+          if (cast[i]['profile_path'] == null) continue;
+          if (cast[i]['known_for_department'] == 'Acting') {
             try {
               await database.into(database.actors).insertOnConflictUpdate(
                   ActorsCompanion.insert(
-                      id: Value(crew[i]['id']),
-                      name: crew[i]['name'],
-                      profilePath: crew[i]['profile_path']));
-
-              await database
-                  .into(database.movieCast)
-                  .insertOnConflictUpdate(MovieCastCompanion(
-                    actorId: Value(crew[i]['id']),
-                    movieId: Value(id),
-                    role: Value(role),
-                    as: Value(role),
-                  ));
-              log.i('Crew: ${crew[i]['name']} $role inserted');
+                      id: Value(cast[i]['id']),
+                      name: cast[i]['name'],
+                      profilePath: cast[i]['profile_path']));
+              await database.into(database.movieCast).insertOnConflictUpdate(
+                  MovieCastCompanion(
+                      actorId: Value(cast[i]['id']),
+                      movieId: Value(id),
+                      role: const Value('Actor'),
+                      as: Value(cast[i]['character'])));
+              log.i('Cast: ${cast[i]['name']} inserted');
             } catch (e) {
               log.e(e);
             }
           }
         }
+
+        final crew = castInfo['crew'];
+        for (var i = 0; i < crew.length; i++) {
+          if (crew[i]['profile_path'] == null) continue;
+          String role = crew[i]['job'];
+          if (role != 'Screenplay' &&
+              role != 'Producer' &&
+              role != 'Director') {
+            continue;
+          }
+          if (role == 'Screenplay') role = 'Writer';
+
+          try {
+            await database.into(database.actors).insertOnConflictUpdate(
+                ActorsCompanion.insert(
+                    id: Value(crew[i]['id']),
+                    name: crew[i]['name'],
+                    profilePath: crew[i]['profile_path']));
+
+            await database
+                .into(database.movieCast)
+                .insertOnConflictUpdate(MovieCastCompanion(
+                  actorId: Value(crew[i]['id']),
+                  movieId: Value(id),
+                  role: Value(role),
+                  as: Value(role),
+                ));
+            log.i('Crew: ${crew[i]['name']} $role inserted');
+          } catch (e) {
+            log.e(e);
+          }
+        }
       }
+    } else {
+      log.e('Movie: $name no TMDB details for id $id');
     }
 
     // await Future.delayed(const Duration(seconds: 5));
@@ -340,8 +351,11 @@ Future addEpisodeToDB(
   var info = parseName(name);
   log.i(info);
 
-  if (info.isEmpty || info['name'] == null) {
-    return;
+  if ((info['name'] ?? '').isEmpty) {
+    final title = titleFromFileName(name);
+    if (title.isEmpty) return;
+    log.i('Episode: $name has no parsed title, using "$title"');
+    info['name'] = title;
   }
 
   final tmdb = createTmdbClient(apiKey, accessToken);
@@ -392,27 +406,31 @@ Future addEpisodeToDB(
       if (id != null) {
         final imdbInfo = await tmdb.v3.tv.getDetails(id);
         seriesId = imdbInfo['id'];
-        final imgs = await tmdb.v3.tv.getImages(id, language: 'en');
-        if (imdbInfo.isNotEmpty &&
-            imgs.isNotEmpty &&
-            imgs['logos'].length > 0) {
-          final logoPath = imgs['logos'][0]['file_path'];
+        if (imdbInfo.isNotEmpty) {
+          final logoPath = await fetchLogoPath(
+              tmdb, id, imdbInfo['original_language'],
+              isMovie: false);
+          if (logoPath == null) {
+            log.w('Show: $matchedName has no logo on TMDB, showing title text');
+          }
           String nonNullMovieName = matchedName;
-          DateTime firstDate = DateTime.parse(imdbInfo['first_air_date']);
-          DateTime lastDate = DateTime.parse(imdbInfo['last_air_date']);
+          DateTime firstDate =
+              DateTime.tryParse(imdbInfo['first_air_date'] ?? '') ?? DateTime(1970);
+          DateTime lastDate =
+              DateTime.tryParse(imdbInfo['last_air_date'] ?? '') ?? firstDate;
 
           try {
             await database.into($SeriesTable(database)).insert(SeriesCompanion(
                 id: Value(imdbInfo['id']),
-                backdropPath: Value(imdbInfo['backdrop_path']),
+                backdropPath: Value(imdbInfo['backdrop_path'] ?? ''),
                 name: Value(nonNullMovieName),
-                tagLine: Value(imdbInfo['tagline']),
-                overview: Value(imdbInfo['overview']),
-                logoPath: Value(logoPath),
-                posterPath: Value(imdbInfo['poster_path']),
-                homePage: Value(imdbInfo['homepage']),
-                vote: Value(
-                    double.parse(imdbInfo['vote_average'].toStringAsFixed(1))),
+                tagLine: Value(imdbInfo['tagline'] ?? ''),
+                overview: Value(imdbInfo['overview'] ?? ''),
+                logoPath: Value(logoPath ?? ''),
+                posterPath: Value(imdbInfo['poster_path'] ?? ''),
+                homePage: Value(imdbInfo['homepage'] ?? ''),
+                vote: Value(double.parse(
+                    (imdbInfo['vote_average'] ?? 0).toStringAsFixed(1))),
                 firstAirDate: Value(firstDate),
                 lastAirDate: Value(lastDate)));
             log.i('Show: ${result['original_name']} inserted');
@@ -493,6 +511,7 @@ Future addEpisodeToDB(
             }
           }
         } else {
+          log.e('Show: $matchedName no TMDB details for id $id');
           return;
         }
       }

@@ -9,6 +9,7 @@ import 'package:jellyone/theme/app_styles.dart';
 import 'package:jellyone/widgets/season_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jellyone/widgets/cast_card.dart';
+import 'package:jellyone/widgets/title_logo.dart';
 import 'package:jellyone/utils/custom_scroll.dart';
 
 Future<List<String>> getGenres(int id) async {
@@ -219,11 +220,9 @@ class _SeriesInfoScreenState extends State<SeriesInfoScreen> {
                             max(MediaQuery.of(context).size.width * 0.3, 400),
                       ),
                       Center(
-                        child: Image(
-                          image: FastCachedImageProvider(
-                              'https://image.tmdb.org/t/p/original${widget.series.logoPath}'),
-                          height: 120,
-                          width: 400,
+                        child: TitleLogo(
+                          logoPath: widget.series.logoPath,
+                          title: widget.series.name,
                         ),
                       ),
                     ],

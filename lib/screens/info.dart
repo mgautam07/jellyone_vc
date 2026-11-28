@@ -7,6 +7,7 @@ import 'package:jellyone/db/db.dart';
 import 'package:jellyone/screens/video_player.dart';
 import 'package:jellyone/theme/app_styles.dart';
 import 'package:jellyone/widgets/cast_card.dart';
+import 'package:jellyone/widgets/title_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jellyone/utils/custom_scroll.dart';
 
@@ -219,11 +220,9 @@ class _MediaInfoScreenState extends State<MediaInfoScreen> {
                             max(MediaQuery.of(context).size.width * 0.3, 400),
                       ),
                       Center(
-                        child: Image(
-                          image: FastCachedImageProvider(
-                              'https://image.tmdb.org/t/p/original${widget.movie.logoPath}'),
-                          height: 120,
-                          width: 400,
+                        child: TitleLogo(
+                          logoPath: widget.movie.logoPath,
+                          title: widget.movie.name,
                         ),
                       ),
                     ],
