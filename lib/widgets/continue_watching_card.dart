@@ -5,82 +5,81 @@ import 'package:flutter/material.dart';
 import 'package:jellyone/screens/series_player.dart' as series_player;
 import 'package:jellyone/screens/video_player.dart';
 import 'package:jellyone/theme/app_styles.dart';
+import 'package:jellyone/utils/continue_watching.dart';
 
 class ContinueWatchingCard extends StatelessWidget {
-  const ContinueWatchingCard(
-      {super.key,
-      required this.id,
-      required this.name,
-      required this.filePath,
-      required this.posterPath,
-      required this.type,
-      required this.time,
-      required this.runtime});
+  const ContinueWatchingCard({super.key, required this.item});
 
-  final int id;
-  final String name;
-  final String filePath;
-  final String posterPath;
-  final int time;
-  final int runtime;
-  final int type;
+  final ContinueWatchingItem item;
+
+  void _play(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => item.isMovie
+            ? VideoPlayer(
+                id: item.id,
+                name: item.title,
+                path: item.playlistPaths.first,
+                time: item.watchedSeconds,
+              )
+            : series_player.VideoPlayer(
+                name: item.playerTitle,
+                path: item.playlistPaths,
+                episodeIds: item.playlistIds,
+                time: item.watchedSeconds,
+                startIndex: item.startIndex,
+              ),
+      ),
+    );
+  }
+
+  static const _width = 300.0;
+  static const _imageHeight = 169.0; // 16:9 backdrop
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0.0, 8.0, 16.0, 8.0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8.0), // Set the desired radius here
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              if (type == 0) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VideoPlayer(
-                      id: id,
-                      name: name,
-                      path: filePath,
-                      time: time,
-                    ),
-                  ),
-                );
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => series_player.VideoPlayer(
-                      name: name,
-                      path: [filePath],
-                      episodeIds: [id],
-                      time: time,
-                      startIndex: 0,
-                    ),
-                  ),
-                );
-              }
-            },
-            hoverColor: AppTheme.medium,
+    final runtimeSeconds = item.runtimeMinutes * 60;
+    // runtime is 0 for local specials with no TMDB data
+    final progress = runtimeSeconds > 0
+        ? (item.watchedSeconds / runtimeSeconds).clamp(0.03, 1.0)
+        : 0.03;
+
+    // Same layout as MediaCard / SeriesCard: a borderless card with the
+    // image on top and a centred title and grey subtitle under it.
+    return Row(
+      children: [
+        InkWell(
+          onTap: () => _play(context),
+          child: Card(
+            elevation: 0,
+            color: Colors.transparent,
             child: SizedBox(
-              height: 190,
-              width: 300,
+              width: _width,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Stack(
+                    alignment: Alignment.bottomLeft,
                     children: [
                       Image(
                         image: FastCachedImageProvider(
-                            'https://image.tmdb.org/t/p/original$posterPath'),
-                        height: 190,
-                        width: 300,
+                            'https://image.tmdb.org/t/p/original${item.imagePath}'),
+                        width: _width,
+                        height: _imageHeight,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const SizedBox(
+                                width: _width,
+                                height: _imageHeight,
+                                child: ColoredBox(color: AppTheme.medium)),
                       ),
+                      // Same size as the image: a taller overlay made the
+                      // card taller than the row and overflowed it.
                       Container(
-                        height: 190,
-                        width: 300,
-                        color: Colors.black.withValues(alpha:0.50),
+                        height: _imageHeight,
+                        width: _width,
+                        color: Colors.black.withValues(alpha: 0.50),
                         child: const Center(
                           child: Icon(Icons.play_arrow_rounded, size: 35.0),
                         ),
@@ -97,26 +96,41 @@ class ContinueWatchingCard extends StatelessWidget {
                       Container(
                         height: 4,
                         // runtime is 0 for local specials with no TMDB data
-                        width: runtime > 0
-                            ? min(300, max(10, 300 * time / 60 / runtime))
-                            : 10,
-                        color: Colors.blue.shade300.withValues(alpha:0.6),
+                        width: progress * 300,
+                        color: Colors.blue.shade300.withValues(alpha: 0.6),
                       )
                     ],
                   ),
-                  const SizedBox(height: 3),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(
+                      item.title,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          const TextStyle(color: AppTheme.text, fontSize: 15),
+                    ),
+                  ),
                   Text(
-                    name,
+                    item.subtitle ?? _timeLeft(runtimeSeconds),
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 15),
+                    style:
+                        const TextStyle(color: AppTheme.subText, fontSize: 13),
                   ),
                 ],
               ),
-              // ),
             ),
           ),
         ),
-      ),
+        const SizedBox(width: 8),
+      ],
     );
+  }
+
+  String _timeLeft(int runtimeSeconds) {
+    if (runtimeSeconds <= 0) return '';
+    final left = max(0, runtimeSeconds - item.watchedSeconds) ~/ 60;
+    return left >= 60 ? '${left ~/ 60}h ${left % 60}m left' : '${left}m left';
   }
 }

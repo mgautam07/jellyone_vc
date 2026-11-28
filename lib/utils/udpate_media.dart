@@ -719,6 +719,9 @@ Future<void> removeSeriesFromDb(AppDatabase database, l.Logger log) async {
       log.w("Series removed - ${allSeries[i].name}");
     }
   }
+
+  final orphans = await database.removeOrphanEpisodes();
+  if (orphans > 0) log.w("Removed $orphans episodes of deleted seasons");
 }
 
 // TODO:add vid file to db only if .mkv .mp4 not owrking

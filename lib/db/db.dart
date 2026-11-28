@@ -41,7 +41,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // Existing in-progress titles keep a null lastWatched and are
+            // listed after the ones watched since the upgrade.
+            await m.addColumn(moviesTable, moviesTable.lastWatched);
+            await m.addColumn(episodes, episodes.lastWatched);
+          }
+        },
+      );
 
   Future<List<MoviesTableData>> getMovieFromName(String name) async {
     try {
@@ -147,8 +159,18 @@ class AppDatabase extends _$AppDatabase {
     return (delete(series)..where((s) => s.id.equals(id))).go();
   }
 
-  Future removeSeason(int id) {
+  /// Removes a season and its episodes.
+  Future removeSeason(int id) async {
+    await (delete(episodes)..where((e) => e.seasonid.equals(id))).go();
     return (delete(seasons)..where((s) => s.id.equals(id))).go();
+  }
+
+  /// Deletes episodes whose season no longer exists
+  Future<int> removeOrphanEpisodes() {
+    return (delete(episodes)
+          ..where((e) => e.seasonid.isNotInQuery(selectOnly(seasons)
+            ..addColumns([seasons.id]))))
+        .go();
   }
 
   Future removeEpisode(int id) {

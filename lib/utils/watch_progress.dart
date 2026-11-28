@@ -29,11 +29,17 @@ Duration? resumePosition(int watchedSeconds, int watchStatus) {
 
 Future<void> _lastSave = Future.value();
 
+/// Bumped after each watch-progress or watch-status change, so screens that
+/// list progress (the Continue watching row) can reload.
+final watchProgressChanged = ValueNotifier<int>(0);
+
 /// Runs [save] after any earlier progress save, app-wide. A player that is
 /// being opened awaits [progressSaved] first, so reopening a title right
 /// after leaving it reads the position that was just saved.
 Future<void> trackProgressSave(Future<void> Function() save) {
-  final next = _lastSave.then((_) => save()).catchError((Object e) {
+  final next = _lastSave.then((_) => save()).then((_) {
+    watchProgressChanged.value++;
+  }).catchError((Object e) {
     debugPrint('Saving watch progress failed: $e');
   });
   _lastSave = next;

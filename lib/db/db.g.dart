@@ -113,6 +113,12 @@ class $MoviesTableTable extends MoviesTable
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _lastWatchedMeta =
+      const VerificationMeta('lastWatched');
+  @override
+  late final GeneratedColumn<DateTime> lastWatched = GeneratedColumn<DateTime>(
+      'last_watched', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _runTimeMeta =
       const VerificationMeta('runTime');
   @override
@@ -138,6 +144,7 @@ class $MoviesTableTable extends MoviesTable
         vote,
         watchedTime,
         watchStatus,
+        lastWatched,
         runTime
       ];
   @override
@@ -259,6 +266,12 @@ class $MoviesTableTable extends MoviesTable
           watchStatus.isAcceptableOrUnknown(
               data['watch_status']!, _watchStatusMeta));
     }
+    if (data.containsKey('last_watched')) {
+      context.handle(
+          _lastWatchedMeta,
+          lastWatched.isAcceptableOrUnknown(
+              data['last_watched']!, _lastWatchedMeta));
+    }
     if (data.containsKey('run_time')) {
       context.handle(_runTimeMeta,
           runTime.isAcceptableOrUnknown(data['run_time']!, _runTimeMeta));
@@ -308,6 +321,8 @@ class $MoviesTableTable extends MoviesTable
           .read(DriftSqlType.int, data['${effectivePrefix}watched_time'])!,
       watchStatus: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}watch_status'])!,
+      lastWatched: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}last_watched']),
       runTime: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}run_time'])!,
     );
@@ -337,6 +352,9 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
   final double vote;
   final int watchedTime;
   final int watchStatus;
+
+  /// When playback progress was last saved; orders "Continue watching".
+  final DateTime? lastWatched;
   final int runTime;
   const MoviesTableData(
       {required this.id,
@@ -356,6 +374,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
       required this.vote,
       required this.watchedTime,
       required this.watchStatus,
+      this.lastWatched,
       required this.runTime});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -379,6 +398,9 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
     map['vote'] = Variable<double>(vote);
     map['watched_time'] = Variable<int>(watchedTime);
     map['watch_status'] = Variable<int>(watchStatus);
+    if (!nullToAbsent || lastWatched != null) {
+      map['last_watched'] = Variable<DateTime>(lastWatched);
+    }
     map['run_time'] = Variable<int>(runTime);
     return map;
   }
@@ -404,6 +426,9 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
       vote: Value(vote),
       watchedTime: Value(watchedTime),
       watchStatus: Value(watchStatus),
+      lastWatched: lastWatched == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastWatched),
       runTime: Value(runTime),
     );
   }
@@ -429,6 +454,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
       vote: serializer.fromJson<double>(json['vote']),
       watchedTime: serializer.fromJson<int>(json['watchedTime']),
       watchStatus: serializer.fromJson<int>(json['watchStatus']),
+      lastWatched: serializer.fromJson<DateTime?>(json['lastWatched']),
       runTime: serializer.fromJson<int>(json['runTime']),
     );
   }
@@ -453,6 +479,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
       'vote': serializer.toJson<double>(vote),
       'watchedTime': serializer.toJson<int>(watchedTime),
       'watchStatus': serializer.toJson<int>(watchStatus),
+      'lastWatched': serializer.toJson<DateTime?>(lastWatched),
       'runTime': serializer.toJson<int>(runTime),
     };
   }
@@ -475,6 +502,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
           double? vote,
           int? watchedTime,
           int? watchStatus,
+          Value<DateTime?> lastWatched = const Value.absent(),
           int? runTime}) =>
       MoviesTableData(
         id: id ?? this.id,
@@ -496,6 +524,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
         vote: vote ?? this.vote,
         watchedTime: watchedTime ?? this.watchedTime,
         watchStatus: watchStatus ?? this.watchStatus,
+        lastWatched: lastWatched.present ? lastWatched.value : this.lastWatched,
         runTime: runTime ?? this.runTime,
       );
   MoviesTableData copyWithCompanion(MoviesTableCompanion data) {
@@ -526,6 +555,8 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
           data.watchedTime.present ? data.watchedTime.value : this.watchedTime,
       watchStatus:
           data.watchStatus.present ? data.watchStatus.value : this.watchStatus,
+      lastWatched:
+          data.lastWatched.present ? data.lastWatched.value : this.lastWatched,
       runTime: data.runTime.present ? data.runTime.value : this.runTime,
     );
   }
@@ -550,6 +581,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
           ..write('vote: $vote, ')
           ..write('watchedTime: $watchedTime, ')
           ..write('watchStatus: $watchStatus, ')
+          ..write('lastWatched: $lastWatched, ')
           ..write('runTime: $runTime')
           ..write(')'))
         .toString();
@@ -574,6 +606,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
       vote,
       watchedTime,
       watchStatus,
+      lastWatched,
       runTime);
   @override
   bool operator ==(Object other) =>
@@ -596,6 +629,7 @@ class MoviesTableData extends DataClass implements Insertable<MoviesTableData> {
           other.vote == this.vote &&
           other.watchedTime == this.watchedTime &&
           other.watchStatus == this.watchStatus &&
+          other.lastWatched == this.lastWatched &&
           other.runTime == this.runTime);
 }
 
@@ -617,6 +651,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
   final Value<double> vote;
   final Value<int> watchedTime;
   final Value<int> watchStatus;
+  final Value<DateTime?> lastWatched;
   final Value<int> runTime;
   final Value<int> rowid;
   const MoviesTableCompanion({
@@ -637,6 +672,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
     this.vote = const Value.absent(),
     this.watchedTime = const Value.absent(),
     this.watchStatus = const Value.absent(),
+    this.lastWatched = const Value.absent(),
     this.runTime = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -658,6 +694,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
     required double vote,
     this.watchedTime = const Value.absent(),
     this.watchStatus = const Value.absent(),
+    this.lastWatched = const Value.absent(),
     required int runTime,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
@@ -693,6 +730,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
     Expression<double>? vote,
     Expression<int>? watchedTime,
     Expression<int>? watchStatus,
+    Expression<DateTime>? lastWatched,
     Expression<int>? runTime,
     Expression<int>? rowid,
   }) {
@@ -714,6 +752,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
       if (vote != null) 'vote': vote,
       if (watchedTime != null) 'watched_time': watchedTime,
       if (watchStatus != null) 'watch_status': watchStatus,
+      if (lastWatched != null) 'last_watched': lastWatched,
       if (runTime != null) 'run_time': runTime,
       if (rowid != null) 'rowid': rowid,
     });
@@ -737,6 +776,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
       Value<double>? vote,
       Value<int>? watchedTime,
       Value<int>? watchStatus,
+      Value<DateTime?>? lastWatched,
       Value<int>? runTime,
       Value<int>? rowid}) {
     return MoviesTableCompanion(
@@ -757,6 +797,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
       vote: vote ?? this.vote,
       watchedTime: watchedTime ?? this.watchedTime,
       watchStatus: watchStatus ?? this.watchStatus,
+      lastWatched: lastWatched ?? this.lastWatched,
       runTime: runTime ?? this.runTime,
       rowid: rowid ?? this.rowid,
     );
@@ -816,6 +857,9 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
     if (watchStatus.present) {
       map['watch_status'] = Variable<int>(watchStatus.value);
     }
+    if (lastWatched.present) {
+      map['last_watched'] = Variable<DateTime>(lastWatched.value);
+    }
     if (runTime.present) {
       map['run_time'] = Variable<int>(runTime.value);
     }
@@ -845,6 +889,7 @@ class MoviesTableCompanion extends UpdateCompanion<MoviesTableData> {
           ..write('vote: $vote, ')
           ..write('watchedTime: $watchedTime, ')
           ..write('watchStatus: $watchStatus, ')
+          ..write('lastWatched: $lastWatched, ')
           ..write('runTime: $runTime, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2007,6 +2052,12 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _lastWatchedMeta =
+      const VerificationMeta('lastWatched');
+  @override
+  late final GeneratedColumn<DateTime> lastWatched = GeneratedColumn<DateTime>(
+      'last_watched', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _runTimeMeta =
       const VerificationMeta('runTime');
   @override
@@ -2026,6 +2077,7 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
         vote,
         watchedTime,
         watchStatus,
+        lastWatched,
         runTime
       ];
   @override
@@ -2105,6 +2157,12 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
           watchStatus.isAcceptableOrUnknown(
               data['watch_status']!, _watchStatusMeta));
     }
+    if (data.containsKey('last_watched')) {
+      context.handle(
+          _lastWatchedMeta,
+          lastWatched.isAcceptableOrUnknown(
+              data['last_watched']!, _lastWatchedMeta));
+    }
     if (data.containsKey('run_time')) {
       context.handle(_runTimeMeta,
           runTime.isAcceptableOrUnknown(data['run_time']!, _runTimeMeta));
@@ -2142,6 +2200,8 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
           .read(DriftSqlType.int, data['${effectivePrefix}watched_time'])!,
       watchStatus: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}watch_status'])!,
+      lastWatched: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}last_watched']),
       runTime: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}run_time'])!,
     );
@@ -2165,6 +2225,9 @@ class Episode extends DataClass implements Insertable<Episode> {
   final double vote;
   final int watchedTime;
   final int watchStatus;
+
+  /// When playback progress was last saved; orders "Continue watching".
+  final DateTime? lastWatched;
   final int runTime;
   const Episode(
       {required this.id,
@@ -2178,6 +2241,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       required this.vote,
       required this.watchedTime,
       required this.watchStatus,
+      this.lastWatched,
       required this.runTime});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2193,6 +2257,9 @@ class Episode extends DataClass implements Insertable<Episode> {
     map['vote'] = Variable<double>(vote);
     map['watched_time'] = Variable<int>(watchedTime);
     map['watch_status'] = Variable<int>(watchStatus);
+    if (!nullToAbsent || lastWatched != null) {
+      map['last_watched'] = Variable<DateTime>(lastWatched);
+    }
     map['run_time'] = Variable<int>(runTime);
     return map;
   }
@@ -2210,6 +2277,9 @@ class Episode extends DataClass implements Insertable<Episode> {
       vote: Value(vote),
       watchedTime: Value(watchedTime),
       watchStatus: Value(watchStatus),
+      lastWatched: lastWatched == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastWatched),
       runTime: Value(runTime),
     );
   }
@@ -2229,6 +2299,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       vote: serializer.fromJson<double>(json['vote']),
       watchedTime: serializer.fromJson<int>(json['watchedTime']),
       watchStatus: serializer.fromJson<int>(json['watchStatus']),
+      lastWatched: serializer.fromJson<DateTime?>(json['lastWatched']),
       runTime: serializer.fromJson<int>(json['runTime']),
     );
   }
@@ -2247,6 +2318,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       'vote': serializer.toJson<double>(vote),
       'watchedTime': serializer.toJson<int>(watchedTime),
       'watchStatus': serializer.toJson<int>(watchStatus),
+      'lastWatched': serializer.toJson<DateTime?>(lastWatched),
       'runTime': serializer.toJson<int>(runTime),
     };
   }
@@ -2263,6 +2335,7 @@ class Episode extends DataClass implements Insertable<Episode> {
           double? vote,
           int? watchedTime,
           int? watchStatus,
+          Value<DateTime?> lastWatched = const Value.absent(),
           int? runTime}) =>
       Episode(
         id: id ?? this.id,
@@ -2276,6 +2349,7 @@ class Episode extends DataClass implements Insertable<Episode> {
         vote: vote ?? this.vote,
         watchedTime: watchedTime ?? this.watchedTime,
         watchStatus: watchStatus ?? this.watchStatus,
+        lastWatched: lastWatched.present ? lastWatched.value : this.lastWatched,
         runTime: runTime ?? this.runTime,
       );
   Episode copyWithCompanion(EpisodesCompanion data) {
@@ -2294,6 +2368,8 @@ class Episode extends DataClass implements Insertable<Episode> {
           data.watchedTime.present ? data.watchedTime.value : this.watchedTime,
       watchStatus:
           data.watchStatus.present ? data.watchStatus.value : this.watchStatus,
+      lastWatched:
+          data.lastWatched.present ? data.lastWatched.value : this.lastWatched,
       runTime: data.runTime.present ? data.runTime.value : this.runTime,
     );
   }
@@ -2312,14 +2388,27 @@ class Episode extends DataClass implements Insertable<Episode> {
           ..write('vote: $vote, ')
           ..write('watchedTime: $watchedTime, ')
           ..write('watchStatus: $watchStatus, ')
+          ..write('lastWatched: $lastWatched, ')
           ..write('runTime: $runTime')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, seasonid, number, name, overview,
-      filePath, posterPath, airDate, vote, watchedTime, watchStatus, runTime);
+  int get hashCode => Object.hash(
+      id,
+      seasonid,
+      number,
+      name,
+      overview,
+      filePath,
+      posterPath,
+      airDate,
+      vote,
+      watchedTime,
+      watchStatus,
+      lastWatched,
+      runTime);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2335,6 +2424,7 @@ class Episode extends DataClass implements Insertable<Episode> {
           other.vote == this.vote &&
           other.watchedTime == this.watchedTime &&
           other.watchStatus == this.watchStatus &&
+          other.lastWatched == this.lastWatched &&
           other.runTime == this.runTime);
 }
 
@@ -2350,6 +2440,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
   final Value<double> vote;
   final Value<int> watchedTime;
   final Value<int> watchStatus;
+  final Value<DateTime?> lastWatched;
   final Value<int> runTime;
   final Value<int> rowid;
   const EpisodesCompanion({
@@ -2364,6 +2455,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.vote = const Value.absent(),
     this.watchedTime = const Value.absent(),
     this.watchStatus = const Value.absent(),
+    this.lastWatched = const Value.absent(),
     this.runTime = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2379,6 +2471,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     required double vote,
     this.watchedTime = const Value.absent(),
     this.watchStatus = const Value.absent(),
+    this.lastWatched = const Value.absent(),
     required int runTime,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
@@ -2403,6 +2496,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     Expression<double>? vote,
     Expression<int>? watchedTime,
     Expression<int>? watchStatus,
+    Expression<DateTime>? lastWatched,
     Expression<int>? runTime,
     Expression<int>? rowid,
   }) {
@@ -2418,6 +2512,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       if (vote != null) 'vote': vote,
       if (watchedTime != null) 'watched_time': watchedTime,
       if (watchStatus != null) 'watch_status': watchStatus,
+      if (lastWatched != null) 'last_watched': lastWatched,
       if (runTime != null) 'run_time': runTime,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2435,6 +2530,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       Value<double>? vote,
       Value<int>? watchedTime,
       Value<int>? watchStatus,
+      Value<DateTime?>? lastWatched,
       Value<int>? runTime,
       Value<int>? rowid}) {
     return EpisodesCompanion(
@@ -2449,6 +2545,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       vote: vote ?? this.vote,
       watchedTime: watchedTime ?? this.watchedTime,
       watchStatus: watchStatus ?? this.watchStatus,
+      lastWatched: lastWatched ?? this.lastWatched,
       runTime: runTime ?? this.runTime,
       rowid: rowid ?? this.rowid,
     );
@@ -2490,6 +2587,9 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     if (watchStatus.present) {
       map['watch_status'] = Variable<int>(watchStatus.value);
     }
+    if (lastWatched.present) {
+      map['last_watched'] = Variable<DateTime>(lastWatched.value);
+    }
     if (runTime.present) {
       map['run_time'] = Variable<int>(runTime.value);
     }
@@ -2513,6 +2613,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
           ..write('vote: $vote, ')
           ..write('watchedTime: $watchedTime, ')
           ..write('watchStatus: $watchStatus, ')
+          ..write('lastWatched: $lastWatched, ')
           ..write('runTime: $runTime, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3895,6 +3996,7 @@ typedef $$MoviesTableTableCreateCompanionBuilder = MoviesTableCompanion
   required double vote,
   Value<int> watchedTime,
   Value<int> watchStatus,
+  Value<DateTime?> lastWatched,
   required int runTime,
   Value<int> rowid,
 });
@@ -3917,6 +4019,7 @@ typedef $$MoviesTableTableUpdateCompanionBuilder = MoviesTableCompanion
   Value<double> vote,
   Value<int> watchedTime,
   Value<int> watchStatus,
+  Value<DateTime?> lastWatched,
   Value<int> runTime,
   Value<int> rowid,
 });
@@ -4016,6 +4119,9 @@ class $$MoviesTableTableFilterComposer
 
   ColumnFilters<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get runTime => $composableBuilder(
       column: $table.runTime, builder: (column) => ColumnFilters(column));
@@ -4125,6 +4231,9 @@ class $$MoviesTableTableOrderingComposer
   ColumnOrderings<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get runTime => $composableBuilder(
       column: $table.runTime, builder: (column) => ColumnOrderings(column));
 }
@@ -4188,6 +4297,9 @@ class $$MoviesTableTableAnnotationComposer
 
   GeneratedColumn<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => column);
 
   GeneratedColumn<int> get runTime =>
       $composableBuilder(column: $table.runTime, builder: (column) => column);
@@ -4275,6 +4387,7 @@ class $$MoviesTableTableTableManager extends RootTableManager<
             Value<double> vote = const Value.absent(),
             Value<int> watchedTime = const Value.absent(),
             Value<int> watchStatus = const Value.absent(),
+            Value<DateTime?> lastWatched = const Value.absent(),
             Value<int> runTime = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -4296,6 +4409,7 @@ class $$MoviesTableTableTableManager extends RootTableManager<
             vote: vote,
             watchedTime: watchedTime,
             watchStatus: watchStatus,
+            lastWatched: lastWatched,
             runTime: runTime,
             rowid: rowid,
           ),
@@ -4317,6 +4431,7 @@ class $$MoviesTableTableTableManager extends RootTableManager<
             required double vote,
             Value<int> watchedTime = const Value.absent(),
             Value<int> watchStatus = const Value.absent(),
+            Value<DateTime?> lastWatched = const Value.absent(),
             required int runTime,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -4338,6 +4453,7 @@ class $$MoviesTableTableTableManager extends RootTableManager<
             vote: vote,
             watchedTime: watchedTime,
             watchStatus: watchStatus,
+            lastWatched: lastWatched,
             runTime: runTime,
             rowid: rowid,
           ),
@@ -5311,6 +5427,7 @@ typedef $$EpisodesTableCreateCompanionBuilder = EpisodesCompanion Function({
   required double vote,
   Value<int> watchedTime,
   Value<int> watchStatus,
+  Value<DateTime?> lastWatched,
   required int runTime,
   Value<int> rowid,
 });
@@ -5326,6 +5443,7 @@ typedef $$EpisodesTableUpdateCompanionBuilder = EpisodesCompanion Function({
   Value<double> vote,
   Value<int> watchedTime,
   Value<int> watchStatus,
+  Value<DateTime?> lastWatched,
   Value<int> runTime,
   Value<int> rowid,
 });
@@ -5387,6 +5505,9 @@ class $$EpisodesTableFilterComposer
 
   ColumnFilters<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get runTime => $composableBuilder(
       column: $table.runTime, builder: (column) => ColumnFilters(column));
@@ -5451,6 +5572,9 @@ class $$EpisodesTableOrderingComposer
   ColumnOrderings<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get runTime => $composableBuilder(
       column: $table.runTime, builder: (column) => ColumnOrderings(column));
 
@@ -5514,6 +5638,9 @@ class $$EpisodesTableAnnotationComposer
   GeneratedColumn<int> get watchStatus => $composableBuilder(
       column: $table.watchStatus, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get lastWatched => $composableBuilder(
+      column: $table.lastWatched, builder: (column) => column);
+
   GeneratedColumn<int> get runTime =>
       $composableBuilder(column: $table.runTime, builder: (column) => column);
 
@@ -5572,6 +5699,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
             Value<double> vote = const Value.absent(),
             Value<int> watchedTime = const Value.absent(),
             Value<int> watchStatus = const Value.absent(),
+            Value<DateTime?> lastWatched = const Value.absent(),
             Value<int> runTime = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -5587,6 +5715,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
             vote: vote,
             watchedTime: watchedTime,
             watchStatus: watchStatus,
+            lastWatched: lastWatched,
             runTime: runTime,
             rowid: rowid,
           ),
@@ -5602,6 +5731,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
             required double vote,
             Value<int> watchedTime = const Value.absent(),
             Value<int> watchStatus = const Value.absent(),
+            Value<DateTime?> lastWatched = const Value.absent(),
             required int runTime,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -5617,6 +5747,7 @@ class $$EpisodesTableTableManager extends RootTableManager<
             vote: vote,
             watchedTime: watchedTime,
             watchStatus: watchStatus,
+            lastWatched: lastWatched,
             runTime: runTime,
             rowid: rowid,
           ),

@@ -122,7 +122,8 @@ class _VideoPlayerState extends State<VideoPlayer> {
           ..where((e) => e.id.equals(id)))
         .write(EpisodesCompanion(
             watchedTime: d.Value(position.inSeconds),
-            watchStatus: d.Value(watchStatusFor(position, duration)))));
+            watchStatus: d.Value(watchStatusFor(position, duration)),
+            lastWatched: d.Value(DateTime.now()))));
   }
 
   Widget _desktopBottomButtonBar(BuildContext context) {

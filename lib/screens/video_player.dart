@@ -90,7 +90,8 @@ class _VideoPlayerState extends State<VideoPlayer> {
           ..where((tbl) => tbl.id.equals(widget.id)))
         .write(MoviesTableCompanion(
             watchedTime: d.Value(position.inSeconds),
-            watchStatus: d.Value(watchStatusFor(position, duration)))));
+            watchStatus: d.Value(watchStatusFor(position, duration)),
+            lastWatched: d.Value(DateTime.now()))));
   }
 
   Widget _desktopBottomButtonBar(BuildContext context) {
